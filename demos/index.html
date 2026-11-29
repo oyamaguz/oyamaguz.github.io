@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Soluções digitais para pequenos negócios</title>
+<meta name="description" content="Sites, pedidos online, agendamentos e sistemas sob medida para pequenos negócios.">
+<style>
+  :root{
+    --bg:#f6f5f2; --ink:#1d1d1f; --muted:#6b6b70; --line:#e3e1dc; --card:#fff;
+    --n3:#b8873b; --n2:#d9480f; --n1:#9c36b5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px}
+  header{padding:56px 0 32px}
+  .tag{display:inline-block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:4px 12px;margin-bottom:20px;background:#fff}
+  h1{font-size:clamp(30px,6vw,48px);line-height:1.1;letter-spacing:-.02em;max-width:720px}
+  .lead{margin-top:16px;font-size:18px;color:var(--muted);max-width:620px}
+  .grid{display:grid;gap:16px;padding-bottom:40px}
+  @media(min-width:860px){.grid{grid-template-columns:repeat(3,1fr)}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden;text-decoration:none;color:inherit;transition:transform .2s,box-shadow .2s}
+  .card:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,.07)}
+  .card::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--c)}
+  .lvl{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+  .card h2{font-size:22px;letter-spacing:-.01em}
+  .card p{color:var(--muted);font-size:15px}
+  .ex{display:flex;flex-wrap:wrap;gap:6px}
+  .ex span{font-size:12.5px;background:var(--bg);border-radius:8px;padding:4px 9px;color:#444}
+  .go{margin-top:auto;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;font-weight:600;font-size:15px}
+  .go b{color:var(--c)}
+  .arrow{width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:18px}
+  .how{background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px;margin-bottom:40px;display:grid;gap:20px}
+  @media(min-width:860px){.how{grid-template-columns:repeat(3,1fr)}}
+  .how h3{font-size:16px;margin-bottom:4px}
+  .how p{font-size:14.5px;color:var(--muted)}
+  .num{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:8px}
+  .cta{background:var(--ink);color:#fff;border-radius:24px;padding:36px 28px;margin-bottom:28px;display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+  .cta h2{font-size:clamp(24px,4.5vw,32px);letter-spacing:-.01em;line-height:1.15}
+  .cta p{color:#b9b9bf}
+  .btn{display:inline-flex;align-items:center;gap:10px;background:#25d366;color:#0b2e17;font-weight:700;text-decoration:none;padding:14px 22px;border-radius:14px;font-size:16px}
+  footer{padding:0 0 40px;color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="tag">Demonstrações</span>
+    <h1>Seu negócio funcionando no celular do cliente.</h1>
+    <p class="lead">Agendamento, pedidos pelo WhatsApp, lojas e páginas de apresentação. Toque numa demo abaixo e teste como se fosse cliente.</p>
+  </header>
+
+  <section class="grid">
+    <a class="card" href="barbearia/index.html" style="--c:var(--n3)">
+      <span class="lvl">Nível 3 · Sistema</span>
+      <h2>Agendamento online</h2>
+      <p>O cliente escolhe serviço, profissional e horário sozinho. Você acompanha a agenda e o faturamento do dia.</p>
+      <div class="ex"><span>Barbearia</span><span>Salão</span><span>Clínica</span><span>Estúdio</span></div>
+      <div class="go"><span>Ver demo: <b>Barbearia</b></span><span class="arrow">→</span></div>
+    </a>
+    <a class="card" href="pedidos/index.html" style="--c:var(--n2)">
+      <span class="lvl">Nível 2 · Interação</span>
+      <h2>Pedido online</h2>
+      <p>Cardápio com adicionais, sacola e total calculado. O pedido chega pronto e organizado no seu WhatsApp.</p>
+      <div class="ex"><span>Hamburgueria</span><span>Pizzaria</span><span>Açaí</span><span>Marmitaria</span></div>
+      <div class="go"><span>Ver demo: <b>Hamburgueria</b></span><span class="arrow">→</span></div>
+    </a>
+    <a class="card" href="mediakit/index.html" style="--c:var(--n1)">
+      <span class="lvl">Nível 1 · Presença</span>
+      <h2>Página de apresentação</h2>
+      <p>Um link bonito pra mandar pra marcas e clientes, com seus números, seu público e seu contato.</p>
+      <div class="ex"><span>Media kit</span><span>Cardápio</span><span>Link da bio</span><span>Convite</span></div>
+      <div class="go"><span>Ver demo: <b>Media kit</b></span><span class="arrow">→</span></div>
+    </a>
+  </section>
+
+  <section class="how">
+    <div><div class="num">01</div><h3>Conversa rápida</h3><p>Você conta como seu negócio funciona hoje e o que te dá mais trabalho.</p></div>
+    <div><div class="num">02</div><h3>Prévia com a sua cara</h3><p>Você recebe uma versão com seu nome, suas cores e seus produtos para aprovar.</p></div>
+    <div><div class="num">03</div><h3>No ar e com suporte</h3><p>Publicado com link próprio, atualizado sempre que você precisar.</p></div>
+  </section>
+
+  <section class="cta">
+    <h2>Quer um desses pro seu negócio?</h2>
+    <p>Manda uma mensagem contando o que você precisa.</p>
+    <a class="btn" href="https://wa.me/5564992901315?text=Oi!%20Vi%20as%20demos%20e%20quero%20saber%20mais." target="_blank" rel="noopener">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.7-.1 1.3Z"/></svg>
+      Falar no WhatsApp
+    </a>
+  </section>
+
+  <footer>Todas as marcas, nomes e números das demos são fictícios.</footer>
+</div>
+</body>
+</html>

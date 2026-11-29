@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Luiza Prado · Media Kit</title>
+<style>
+  :root{--bg:#fbf7f4;--ink:#2b2230;--muted:#857a86;--line:#ece3e0;--rose:#d6336c;--plum:#862e9c;--sand:#f3e7e1;--card:#fff}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.5}
+  .wrap{max-width:600px;margin:0 auto;padding:0 18px 40px}
+  .serif{font-family:"Didot","Bodoni 72",Georgia,"Times New Roman",serif}
+  header{text-align:center;padding:40px 0 28px;position:relative}
+  .kit{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+  .ring{width:132px;height:132px;border-radius:50%;margin:20px auto 18px;padding:4px;background:conic-gradient(from 200deg,var(--rose),#f76707,var(--plum),var(--rose))}
+  .ring div{width:100%;height:100%;border-radius:50%;border:4px solid var(--bg);background:linear-gradient(160deg,#f8d7da,#e5dbff);display:grid;place-items:center;font-size:44px;color:#fff;text-shadow:0 2px 10px rgba(134,46,156,.35)}
+  h1{font-size:40px;font-weight:400;line-height:1.05;letter-spacing:-.01em}
+  .at{color:var(--rose);font-weight:600;margin-top:6px}
+  .bio{color:var(--muted);max-width:420px;margin:12px auto 0;font-size:15px}
+  .chips{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:16px}
+  .chips span{font-size:12.5px;border:1px solid var(--line);background:var(--card);padding:5px 11px;border-radius:99px}
+  .h{display:flex;align-items:baseline;justify-content:space-between;margin:34px 2px 12px}
+  .h h2{font-size:26px;font-weight:400}
+  .h small{font-size:12px;color:var(--muted)}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .st{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+  .st b{display:block;font-size:30px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .st span{font-size:13px;color:var(--muted)}
+  .st.hl{background:linear-gradient(150deg,var(--rose),var(--plum));color:#fff;border:0}
+  .st.hl span{color:#ffd9e5}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+  .split{display:flex;height:14px;border-radius:14px;overflow:hidden;margin:10px 0 8px}
+  .split i{display:block;height:100%;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+  .leg{display:flex;gap:16px;font-size:13.5px}
+  .leg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px}
+  .bars{display:grid;gap:11px;margin-top:6px}
+  .br{display:grid;grid-template-columns:62px 1fr 42px;align-items:center;gap:10px;font-size:13.5px;position:relative}
+  .br .tr{height:10px;background:var(--sand);border-radius:10px;overflow:hidden}
+  .br .tr i{display:block;height:100%;width:0;background:var(--c,var(--rose));border-radius:10px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+  .br b{text-align:right;font-variant-numeric:tabular-nums}
+  .tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:12.5px;padding:6px 10px;border-radius:8px;opacity:0;transition:opacity .15s;z-index:9;white-space:nowrap}
+  .tip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+  .sub{font-weight:700;font-size:14.5px;margin-bottom:6px}
+  .two{display:grid;gap:10px}
+  .fmt{display:grid;gap:10px}
+  .f{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+  .ic{width:42px;height:42px;border-radius:12px;background:var(--sand);display:grid;place-items:center;flex:none}
+  .f .t{flex:1}
+  .f .t b{display:block;font-size:15px}
+  .f .t span{font-size:13px;color:var(--muted)}
+  .f .v{font-size:13px;color:var(--rose);font-weight:700;text-align:right}
+  .brands{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .brands div{background:var(--card);border:1px solid var(--line);border-radius:14px;height:64px;display:grid;place-items:center;font-size:15px;color:#5f5560;text-align:center;line-height:1.1}
+  .quote{margin-top:10px;font-size:15px;color:#5f5560;font-style:italic}
+  .quote small{display:block;font-style:normal;color:var(--muted);font-size:12.5px;margin-top:6px}
+  .contact{margin-top:34px;text-align:center;background:var(--ink);color:#fff;border-radius:24px;padding:30px 20px}
+  .contact h2{font-size:28px;font-weight:400}
+  .contact p{color:#c9bfca;margin:6px 0 18px;font-size:14.5px}
+  .contact a.b{display:inline-block;background:#fff;color:var(--ink);text-decoration:none;font-weight:700;padding:14px 22px;border-radius:14px}
+  .contact .mail{display:block;color:#c9bfca;margin-top:12px;font-size:13.5px}
+  .cta{display:block;margin:18px 0 6px;padding:16px;border-radius:16px;border:1px dashed #d8c7c3;text-decoration:none;color:var(--ink);font-size:14px;background:var(--card)}
+  .cta b{color:var(--plum)}
+  .cta small{display:block;color:var(--muted);margin-top:2px}
+  .back{display:block;text-align:center;color:var(--muted);font-size:13px;text-decoration:none;margin-top:10px}
+  .upd{text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
+  .rv{opacity:0;transform:translateY(16px);transition:opacity .7s,transform .7s}
+  .rv.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kit">Media Kit · 2026</div>
+    <div class="ring"><div class="serif">LP</div></div>
+    <h1 class="serif">Luiza Prado</h1>
+    <div class="at">@luizaprado</div>
+    <p class="bio">Moda acessível, achadinhos e rotina real de quem mora no interior de Goiás. Conteúdo leve, com indicação honesta.</p>
+    <div class="chips"><span>Moda</span><span>Beleza</span><span>Achadinhos</span><span>Lifestyle</span></div>
+  </header>
+
+  <div class="h rv"><h2 class="serif">Números</h2><small>últimos 30 dias</small></div>
+  <div class="stats rv">
+    <div class="st hl"><b data-n="48200" data-f="k">0</b><span>seguidores no Instagram</span></div>
+    <div class="st"><b data-n="6.8" data-f="pct">0</b><span>taxa de engajamento</span></div>
+    <div class="st"><b data-n="12400" data-f="k">0</b><span>alcance médio por Stories</span></div>
+    <div class="st"><b data-n="35700" data-f="k">0</b><span>views médias por Reels</span></div>
+  </div>
+
+  <div class="h rv"><h2 class="serif">Público</h2><small>quem assiste</small></div>
+  <div class="two rv">
+    <div class="card">
+      <div class="sub">Gênero</div>
+      <div class="split" id="gen"><i data-w="81" style="background:var(--rose)" data-l="Mulheres"></i><i data-w="19" style="background:#b197fc" data-l="Homens"></i></div>
+      <div class="leg"><span style="--c:var(--rose)">Mulheres 81%</span><span style="--c:#b197fc">Homens 19%</span></div>
+    </div>
+    <div class="card">
+      <div class="sub">Faixa etária</div>
+      <div class="bars" data-c="var(--rose)">
+        <div class="br"><span>13–17</span><div class="tr"><i data-w="4"></i></div><b>4%</b></div>
+        <div class="br"><span>18–24</span><div class="tr"><i data-w="31"></i></div><b>31%</b></div>
+        <div class="br"><span>25–34</span><div class="tr"><i data-w="42"></i></div><b>42%</b></div>
+        <div class="br"><span>35–44</span><div class="tr"><i data-w="17"></i></div><b>17%</b></div>
+        <div class="br"><span>45+</span><div class="tr"><i data-w="6"></i></div><b>6%</b></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sub">Principais cidades</div>
+      <div class="bars" style="--c:var(--plum)">
+        <div class="br" style="grid-template-columns:96px 1fr 42px"><span>Itumbiara</span><div class="tr"><i data-w="38"></i></div><b>38%</b></div>
+        <div class="br" style="grid-template-columns:96px 1fr 42px"><span>Goiânia</span><div class="tr"><i data-w="21"></i></div><b>21%</b></div>
+        <div class="br" style="grid-template-columns:96px 1fr 42px"><span>Uberlândia</span><div class="tr"><i data-w="9"></i></div><b>9%</b></div>
+        <div class="br" style="grid-template-columns:96px 1fr 42px"><span>Caldas Novas</span><div class="tr"><i data-w="6"></i></div><b>6%</b></div>
+        <div class="br" style="grid-template-columns:96px 1fr 42px"><span>Outras</span><div class="tr"><i data-w="26"></i></div><b>26%</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="h rv"><h2 class="serif">Formatos</h2><small>valores sob consulta</small></div>
+  <div class="fmt rv">
+    <div class="f"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d6336c" stroke-width="2"><circle cx="12" cy="12" r="9" stroke-dasharray="4 2.5"/><circle cx="12" cy="12" r="4"/></svg></div><div class="t"><b>Sequência de Stories</b><span>3 a 5 telas com link e marcação</span></div><div class="v">mais<br>procurado</div></div>
+    <div class="f"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d6336c" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M10 9l5 3-5 3Z" fill="#d6336c"/></svg></div><div class="t"><b>Reels</b><span>Vídeo de até 60 s, roteiro aprovado com a marca</span></div><div class="v"></div></div>
+    <div class="f"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d6336c" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 16l-5-5-9 9"/></svg></div><div class="t"><b>Post no feed</b><span>Foto ou carrossel com legenda</span></div><div class="v"></div></div>
+    <div class="f"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d6336c" stroke-width="2"><path d="M12 3l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 16.6 6.7 19.5l1.1-6L3.4 9.3l6-.8Z"/></svg></div><div class="t"><b>Pacote mensal</b><span>Presença contínua: Stories + Reels no mês</span></div><div class="v">melhor<br>resultado</div></div>
+  </div>
+
+  <div class="h rv"><h2 class="serif">Já trabalhei com</h2><small>marcas fictícias</small></div>
+  <div class="brands rv">
+    <div class="serif">Maré<br>Moda</div><div style="font-weight:800;letter-spacing:.12em">ATELIÊ<br>NOVE</div><div class="serif" style="font-style:italic">Flor de<br>Cerrado</div>
+    <div style="font-weight:300;letter-spacing:.2em">LUMA</div><div style="font-weight:700">Casa<br>Bambu</div><div class="serif">Óticas<br>Visão</div>
+  </div>
+  <div class="card quote rv">“Os Stories da Luiza trouxeram mais pedidos no fim de semana do que um mês de anúncio.”<small>Loja parceira · campanha de inverno</small></div>
+
+  <div class="contact rv">
+    <h2 class="serif">Vamos criar juntas?</h2>
+    <p>Conta sobre a sua marca que eu te mando uma proposta.</p>
+    <a class="b" href="#" onclick="return false">Chamar no WhatsApp</a>
+    <span class="mail">contato@luizaprado.com.br</span>
+  </div>
+  <p class="upd">Números atualizados em <span id="upd"></span></p>
+
+  <a class="cta" href="https://wa.me/5564992901315?text=Oi!%20Vi%20a%20demo%20do%20media%20kit%20e%20quero%20um%20assim." target="_blank" rel="noopener">
+    <b>Quer um media kit assim?</b><small>Demo com dados fictícios · Toque para falar no WhatsApp</small>
+  </a>
+  <a class="back" href="../index.html">← Ver outras demos</a>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const M=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const d=new Date(); document.getElementById('upd').textContent=d.getDate()+' de '+M[d.getMonth()]+'. de '+d.getFullYear();
+
+function fmt(v,f){
+  if(f==='pct') return v.toFixed(1).replace('.',',')+'%';
+  return v>=1000?(v/1000).toFixed(1).replace('.',',')+' mil':Math.round(v)+'';
+}
+function count(el){
+  const n=+el.dataset.n, f=el.dataset.f, t0=performance.now(), dur=1400;
+  (function step(t){const p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,3);el.textContent=fmt(n*e,f);if(p<1)requestAnimationFrame(step)})(t0);
+}
+function grow(scope){scope.querySelectorAll('[data-w]').forEach(i=>i.style.width=i.dataset.w+'%')}
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting) return;
+  const el=e.target; el.classList.add('in');
+  el.querySelectorAll('[data-n]').forEach(count); grow(el); io.unobserve(el);
+}),{threshold:.2});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+// dica ao passar o mouse/tocar nas barras
+const tip=document.getElementById('tip');
+function show(e,txt,cor){tip.innerHTML=`<i style="background:${cor}"></i>${txt}`;tip.style.opacity=1;
+  const x=(e.touches?e.touches[0]:e).clientX, y=(e.touches?e.touches[0]:e).clientY;
+  tip.style.left=Math.min(innerWidth-tip.offsetWidth-8,Math.max(8,x-tip.offsetWidth/2))+'px';tip.style.top=(y-40)+'px'}
+function hide(){tip.style.opacity=0}
+document.querySelectorAll('.br').forEach(r=>{
+  const txt=r.children[0].textContent+': '+r.children[2].textContent, cor=getComputedStyle(r.querySelector('i')).backgroundColor;
+  ['mousemove','touchstart'].forEach(ev=>r.addEventListener(ev,e=>show(e,txt,cor),{passive:true}));
+  r.addEventListener('mouseleave',hide); r.addEventListener('touchend',()=>setTimeout(hide,900));
+});
+document.querySelectorAll('#gen i').forEach(i=>{
+  const txt=i.dataset.l+': '+i.dataset.w+'%', cor=i.style.background;
+  ['mousemove','touchstart'].forEach(ev=>i.addEventListener(ev,e=>show(e,txt,cor),{passive:true}));
+  i.addEventListener('mouseleave',hide); i.addEventListener('touchend',()=>setTimeout(hide,900));
+});
+</script>
+</body>
+</html>

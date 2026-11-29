@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Barbearia Ferraz · Agende seu horário</title>
+<style>
+  :root{
+    --bg:#121110; --panel:#1b1a18; --panel2:#24221f; --line:#2f2c28;
+    --ink:#f1ece4; --muted:#9a938a; --brass:#c9a063; --brass2:#e2bf86; --ok:#6fbf73; --busy:#3a3632;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh;padding-bottom:110px}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  input{font:inherit}
+  .wrap{max-width:560px;margin:0 auto;padding:0 18px}
+  .top{padding:22px 0 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .logo{font-family:Georgia,"Times New Roman",serif;font-size:22px;letter-spacing:.02em}
+  .logo small{display:block;font-family:-apple-system,Segoe UI,Roboto,sans-serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--brass)}
+  .seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px}
+  .seg button{padding:7px 12px;border-radius:9px;font-size:13px;color:var(--muted);font-weight:600}
+  .seg button.on{background:var(--brass);color:#1a140b}
+  .hero{border-radius:20px;padding:24px 20px;margin:6px 0 18px;background:
+      radial-gradient(120% 90% at 100% 0%,rgba(201,160,99,.22),transparent 60%),
+      repeating-linear-gradient(135deg,#1d1b19 0 14px,#191816 14px 28px);border:1px solid var(--line)}
+  .hero h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:28px;line-height:1.15}
+  .hero p{color:var(--muted);margin-top:8px;font-size:14.5px}
+  .meta{display:flex;gap:14px;margin-top:14px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+  .meta b{color:var(--ok);font-weight:600}
+  .steps{display:flex;gap:6px;margin-bottom:16px}
+  .steps i{flex:1;height:4px;border-radius:4px;background:var(--line);transition:background .3s}
+  .steps i.on{background:var(--brass)}
+  .h{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);margin:4px 0 12px;font-weight:600}
+  .list{display:grid;gap:10px}
+  .opt{display:flex;align-items:center;gap:14px;padding:15px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;text-align:left;width:100%;transition:border-color .2s,background .2s}
+  .opt.on{border-color:var(--brass);background:#221e18}
+  .opt .t{flex:1}
+  .opt .t b{display:block;font-size:15.5px;font-weight:600}
+  .opt .t span{font-size:13px;color:var(--muted)}
+  .opt .p{font-weight:700;color:var(--brass2);white-space:nowrap}
+  .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:Georgia,serif;font-size:18px;color:#1a140b;flex:none}
+  .days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px;scrollbar-width:none}
+  .days::-webkit-scrollbar{display:none}
+  .day{flex:none;width:62px;padding:10px 0;border-radius:14px;background:var(--panel);border:1px solid var(--line);text-align:center}
+  .day small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .day b{font-size:20px;font-weight:600}
+  .day.on{background:var(--brass);border-color:var(--brass);color:#1a140b}
+  .day.on small{color:#4a3a20}
+  .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .slot{padding:11px 0;border-radius:11px;background:var(--panel);border:1px solid var(--line);font-size:14.5px;font-weight:600;text-align:center}
+  .slot.busy{background:var(--busy);color:#6d665e;text-decoration:line-through;border-color:transparent;cursor:not-allowed}
+  .slot.on{background:var(--brass);color:#1a140b;border-color:var(--brass)}
+  .period{font-size:12px;color:var(--muted);margin:14px 0 8px}
+  .field{display:block;margin-bottom:12px}
+  .field span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  .field input{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);outline:none}
+  .field input:focus{border-color:var(--brass)}
+  .sum{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px 16px;margin-bottom:16px}
+  .sum div{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+  .sum div:last-child{border:0}
+  .sum div span{color:var(--muted)}
+  .bar{position:fixed;left:0;right:0;bottom:0;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+  .bar .in{max-width:560px;margin:0 auto;display:flex;gap:10px}
+  .main{flex:1;padding:16px;border-radius:14px;background:var(--brass);color:#1a140b;font-weight:700;font-size:16px;transition:opacity .2s}
+  .main:disabled{opacity:.35;cursor:not-allowed}
+  .ghost{padding:16px 18px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-weight:600}
+  .done{text-align:center;padding:20px 0}
+  .check{width:84px;height:84px;border-radius:50%;margin:10px auto 18px;background:rgba(111,191,115,.12);display:grid;place-items:center;animation:pop .5s ease}
+  @keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+  .done h2{font-family:Georgia,serif;font-weight:400;font-size:28px}
+  .done p{color:var(--muted);margin:8px 0 20px}
+  .link{display:inline-block;margin-top:14px;color:var(--brass2);font-weight:600;font-size:15px}
+  /* Painel */
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .kpi small{display:block;font-size:11.5px;color:var(--muted)}
+  .kpi b{font-size:20px;font-weight:700}
+  .tabs{display:flex;gap:6px;margin-bottom:12px}
+  .tabs button{flex:1;padding:10px 0;border-radius:11px;background:var(--panel);border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--muted)}
+  .tabs button.on{color:var(--ink);border-color:var(--brass)}
+  .ag{display:grid;gap:6px}
+  .row{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+  .row .hr{font-weight:700;width:48px;font-variant-numeric:tabular-nums}
+  .row .who{flex:1;font-size:14.5px}
+  .row .who span{display:block;font-size:12.5px;color:var(--muted)}
+  .row.free{background:transparent;border-style:dashed}
+  .row.free .who{color:#6d665e}
+  .row.new{border-color:var(--ok);background:rgba(111,191,115,.08);animation:glow 1.6s ease 2}
+  @keyframes glow{50%{box-shadow:0 0 0 4px rgba(111,191,115,.18)}}
+  .pill{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--ok);color:#0e2410}
+  .val{font-size:13.5px;color:var(--brass2);font-weight:600}
+  .occ{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:-6px 0 16px}
+  .occ i{display:block;height:100%;background:var(--brass);border-radius:8px;transition:width .6s}
+  .hide{display:none!important}
+  .demo{position:fixed;top:12px;right:12px;z-index:5}
+  .cta{display:block;margin:26px 0 8px;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--panel);text-decoration:none;color:var(--ink);font-size:14px}
+  .cta b{color:var(--brass2)}
+  .cta small{display:block;color:var(--muted);margin-top:2px}
+  .back{display:inline-block;color:var(--muted);font-size:13px;text-decoration:none;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo"><small>Barbearia</small>Ferraz</div>
+    <div class="seg" role="tablist">
+      <button id="tCli" class="on" onclick="view('cli')">Cliente</button>
+      <button id="tAdm" onclick="view('adm')">Barbeiro</button>
+    </div>
+  </div>
+
+  <!-- CLIENTE -->
+  <section id="cli">
+    <div class="hero" id="hero">
+      <h1>Seu horário em menos de um minuto.</h1>
+      <p>Escolha o serviço, o barbeiro e o melhor horário. Sem esperar resposta no WhatsApp.</p>
+      <div class="meta"><span><b>●</b> Aberto hoje até 19h</span><span>Av. Central, 1200</span><span>Seg a sáb</span></div>
+    </div>
+    <div class="steps" id="steps"><i></i><i></i><i></i><i></i></div>
+    <div id="stage"></div>
+    <a class="cta" id="cta" href="https://wa.me/5564992901315?text=Oi!%20Vi%20a%20demo%20de%20agendamento%20da%20barbearia%20e%20quero%20um%20assim." target="_blank" rel="noopener">
+      <b>Quer um sistema assim pro seu negócio?</b><small>Demo com dados fictícios · Toque para falar no WhatsApp</small>
+    </a>
+    <a class="back" href="../index.html">← Ver outras demos</a>
+  </section>
+
+  <!-- PAINEL -->
+  <section id="adm" class="hide">
+    <div class="h" style="margin-top:6px">Agenda do dia</div>
+    <div class="days" id="admDays"></div>
+    <div class="kpis">
+      <div class="kpi"><small>Agendados</small><b id="kAg">0</b></div>
+      <div class="kpi"><small>Previsto</small><b id="kFat">R$ 0</b></div>
+      <div class="kpi"><small>Ocupação</small><b id="kOcc">0%</b></div>
+    </div>
+    <div class="occ"><i id="occBar" style="width:0"></i></div>
+    <div class="tabs" id="admTabs"></div>
+    <div class="ag" id="agenda"></div>
+    <a class="back" href="../index.html" style="margin-top:20px">← Ver outras demos</a>
+  </section>
+</div>
+
+<div class="bar" id="bar"><div class="in">
+  <button class="ghost hide" id="bBack" onclick="go(-1)">Voltar</button>
+  <button class="main" id="bNext" onclick="go(1)" disabled>Continuar</button>
+</div></div>
+
+<script>
+const SERV=[
+  {id:'corte',nome:'Corte',dur:40,preco:45,desc:'Tesoura e máquina, com lavagem'},
+  {id:'degrade',nome:'Degradê navalhado',dur:50,preco:55,desc:'Acabamento na navalha'},
+  {id:'barba',nome:'Barba',dur:30,preco:35,desc:'Toalha quente e balm'},
+  {id:'combo',nome:'Corte + Barba',dur:70,preco:70,desc:'O mais pedido da casa'},
+  {id:'sobr',nome:'Sobrancelha',dur:15,preco:15,desc:'Na navalha ou na pinça'}
+];
+const BARB=[
+  {id:'rafa',nome:'Rafael',esp:'Degradê e navalha',cor:'#c9a063'},
+  {id:'diego',nome:'Diego',esp:'Barba e toalha quente',cor:'#a7b8a1'},
+  {id:'thiago',nome:'Thiago',esp:'Cortes clássicos',cor:'#d6a48f'}
+];
+const NOMES=['Lucas M.','João P.','Pedro H.','Mateus R.','Gabriel S.','Felipe A.','Bruno C.','Rodrigo L.','André F.','Caio V.','Vitor N.','Daniel T.','Henrique B.','Igor D.','Murilo G.'];
+const HORAS=[];
+for(let m=9*60;m<19*60;m+=30){ if(m>=12*60&&m<13*60) continue; HORAS.push(String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')); }
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const hash=s=>{let x=2166136261;for(const c of s){x^=c.charCodeAt(0);x=Math.imul(x,16777619)}x^=x>>>16;x=Math.imul(x,0x85ebca6b);x^=x>>>13;x=Math.imul(x,0xc2b2ae35);x^=x>>>16;return x>>>0};
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const DS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+
+// próximos 10 dias úteis (sem domingo)
+const DIAS=[];{let d=new Date();d.setHours(0,0,0,0);while(DIAS.length<10){if(d.getDay()!==0)DIAS.push(new Date(d));d.setDate(d.getDate()+1)}}
+
+let reservas=[]; // agendamentos feitos na demo
+const st={step:0,serv:null,barb:null,dia:key(DIAS[0]),hora:null,nome:'',tel:''};
+
+function fake(dk,b,h){ // agendamento fictício
+  const x=hash(dk+b+h);
+  if(x%100>=55) return null;
+  return {nome:NOMES[x%NOMES.length],serv:SERV[(x>>5)%SERV.length]};
+}
+function passou(dk,h){
+  const hoje=key(new Date()); if(dk!==hoje) return false;
+  const [hh,mm]=h.split(':').map(Number); const n=new Date();
+  return hh*60+mm <= n.getHours()*60+n.getMinutes();
+}
+function ocupado(dk,b,h){
+  return passou(dk,h) || !!fake(dk,b,h) || reservas.some(r=>r.dia===dk&&r.barb===b&&r.hora===h);
+}
+function livre(dk,b,h){
+  if(b==='any') return BARB.some(x=>!ocupado(dk,x.id,h));
+  return !ocupado(dk,b,h);
+}
+
+function render(){
+  const s=document.getElementById('stage');
+  document.querySelectorAll('#steps i').forEach((el,i)=>el.classList.toggle('on',i<=st.step));
+  document.getElementById('hero').classList.toggle('hide',st.step>0);
+  const back=document.getElementById('bBack'), next=document.getElementById('bNext');
+  document.getElementById('steps').classList.toggle('hide',st.step===4);
+  back.classList.toggle('hide',st.step===0||st.step===4);
+  next.textContent=st.step===3?'Confirmar agendamento':st.step===4?'Fazer outro agendamento':'Continuar';
+
+  if(st.step===0){
+    s.innerHTML='<div class="h">Serviço</div><div class="list">'+SERV.map(v=>`
+      <button class="opt ${st.serv===v.id?'on':''}" onclick="pick('serv','${v.id}')">
+        <div class="t"><b>${v.nome}</b><span>${v.desc} · ${v.dur} min</span></div><div class="p">${brl(v.preco)}</div>
+      </button>`).join('')+'</div>';
+    next.disabled=!st.serv;
+  }
+  if(st.step===1){
+    s.innerHTML='<div class="h">Barbeiro</div><div class="list">'+BARB.map(b=>`
+      <button class="opt ${st.barb===b.id?'on':''}" onclick="pick('barb','${b.id}')">
+        <div class="av" style="background:${b.cor}">${b.nome[0]}</div>
+        <div class="t"><b>${b.nome}</b><span>${b.esp}</span></div><div class="p" style="color:var(--muted);font-weight:500;font-size:13px">★ 4,9</div>
+      </button>`).join('')+`
+      <button class="opt ${st.barb==='any'?'on':''}" onclick="pick('barb','any')">
+        <div class="av" style="background:var(--panel2);color:var(--brass)">✦</div>
+        <div class="t"><b>Tanto faz</b><span>Mostra mais horários disponíveis</span></div>
+      </button></div>`;
+    next.disabled=!st.barb;
+  }
+  if(st.step===2){
+    const dias=DIAS.map(d=>{const k=key(d);return `<button class="day ${st.dia===k?'on':''}" onclick="pickDia('${k}')"><small>${key(new Date())===k?'Hoje':DS[d.getDay()]}</small><b>${d.getDate()}</b></button>`}).join('');
+    const bloco=(titulo,arr)=>arr.length?`<div class="period">${titulo}</div><div class="slots">`+arr.map(h=>{
+      const ok=livre(st.dia,st.barb,h);
+      return `<button class="slot ${ok?'':'busy'} ${st.hora===h?'on':''}" ${ok?`onclick="pick('hora','${h}')"`:'disabled'}>${h}</button>`}).join('')+'</div>':'';
+    s.innerHTML=`<div class="h">Dia e horário</div><div class="days">${dias}</div>`+
+      bloco('Manhã',HORAS.filter(h=>h<'12:00'))+bloco('Tarde',HORAS.filter(h=>h>='13:00'));
+    next.disabled=!st.hora;
+  }
+  if(st.step===3){
+    const v=SERV.find(x=>x.id===st.serv), d=DIAS.find(x=>key(x)===st.dia);
+    const bn=st.barb==='any'?'Primeiro disponível':BARB.find(x=>x.id===st.barb).nome;
+    s.innerHTML=`<div class="h">Confirme seus dados</div>
+      <div class="sum">
+        <div><span>Serviço</span><b>${v.nome}</b></div>
+        <div><span>Barbeiro</span><b>${bn}</b></div>
+        <div><span>Quando</span><b>${DS[d.getDay()]}, ${d.getDate()}/${d.getMonth()+1} às ${st.hora}</b></div>
+        <div><span>Valor</span><b style="color:var(--brass2)">${brl(v.preco)}</b></div>
+      </div>
+      <label class="field"><span>Seu nome</span><input id="iNome" value="${st.nome}" placeholder="Como podemos te chamar?" oninput="st.nome=this.value;chk()"></label>
+      <label class="field"><span>WhatsApp</span><input id="iTel" value="${st.tel}" inputmode="tel" placeholder="(64) 9 0000-0000" oninput="mask(this);st.tel=this.value;chk()"></label>`;
+    chk();
+  }
+  if(st.step===4){
+    const r=reservas[reservas.length-1], v=SERV.find(x=>x.id===r.serv), b=BARB.find(x=>x.id===r.barb), d=DIAS.find(x=>key(x)===r.dia);
+    s.innerHTML=`<div class="done">
+      <div class="check"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#6fbf73" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2>Tá marcado, ${r.nome.split(' ')[0]}!</h2>
+      <p>${v.nome} com ${b.nome}<br>${DS[d.getDay()]}, ${d.getDate()}/${d.getMonth()+1} às ${r.hora}</p>
+      <div class="sum" style="text-align:left"><div><span>Lembrete</span><b>WhatsApp 2h antes</b></div><div><span>Pagamento</span><b>Na barbearia</b></div></div>
+      <button class="link" onclick="verAgenda()">Ver como aparece pro barbeiro →</button>
+    </div>`;
+    next.disabled=false;
+  }
+}
+function pick(k,v){st[k]=v; if(k==='barb') st.hora=null; render()}
+function pickDia(k){st.dia=k;st.hora=null;render()}
+function chk(){document.getElementById('bNext').disabled=!(st.nome.trim().length>1&&st.tel.replace(/\D/g,'').length>=10)}
+function mask(el){let n=el.value.replace(/\D/g,'').slice(0,11);
+  el.value=n.length>6?`(${n.slice(0,2)}) ${n.slice(2,3)} ${n.slice(3,7)}-${n.slice(7)}`:n.length>2?`(${n.slice(0,2)}) ${n.slice(2)}`:n}
+function go(dir){
+  if(st.step===4){Object.assign(st,{step:0,serv:null,barb:null,hora:null});render();scrollTo(0,0);return}
+  if(dir>0&&st.step===3){
+    let b=st.barb; if(b==='any') b=BARB.find(x=>!ocupado(st.dia,x.id,st.hora)).id;
+    reservas.push({dia:st.dia,barb:b,hora:st.hora,serv:st.serv,nome:st.nome.trim(),novo:true});
+  }
+  st.step=Math.max(0,Math.min(4,st.step+dir)); render(); scrollTo({top:0,behavior:'smooth'});
+}
+
+// ---------- Painel do barbeiro ----------
+const adm={dia:key(DIAS[0]),barb:'rafa'};
+function view(v){
+  document.getElementById('cli').classList.toggle('hide',v!=='cli');
+  document.getElementById('adm').classList.toggle('hide',v!=='adm');
+  document.getElementById('bar').classList.toggle('hide',v!=='cli');
+  document.getElementById('tCli').classList.toggle('on',v==='cli');
+  document.getElementById('tAdm').classList.toggle('on',v==='adm');
+  if(v==='adm') renderAdm(); scrollTo(0,0);
+}
+function verAgenda(){const r=reservas[reservas.length-1];adm.dia=r.dia;adm.barb=r.barb;view('adm')}
+function itens(dk,b){
+  return HORAS.map(h=>{
+    const r=reservas.find(x=>x.dia===dk&&x.barb===b&&x.hora===h);
+    if(r) return {h,nome:r.nome,serv:SERV.find(s=>s.id===r.serv),novo:true};
+    const f=fake(dk,b,h); if(f) return {h,nome:f.nome,serv:f.serv};
+    return {h};
+  });
+}
+function renderAdm(){
+  document.getElementById('admDays').innerHTML=DIAS.map(d=>{const k=key(d);return `<button class="day ${adm.dia===k?'on':''}" onclick="adm.dia='${k}';renderAdm()"><small>${key(new Date())===k?'Hoje':DS[d.getDay()]}</small><b>${d.getDate()}</b></button>`}).join('');
+  let tot=0,fat=0; BARB.forEach(b=>itens(adm.dia,b.id).forEach(i=>{if(i.serv){tot++;fat+=i.serv.preco}}));
+  const occ=Math.round(tot/(HORAS.length*BARB.length)*100);
+  document.getElementById('kAg').textContent=tot;
+  document.getElementById('kFat').textContent=brl(fat).replace(',00','');
+  document.getElementById('kOcc').textContent=occ+'%';
+  document.getElementById('occBar').style.width=occ+'%';
+  document.getElementById('admTabs').innerHTML=BARB.map(b=>`<button class="${adm.barb===b.id?'on':''}" onclick="adm.barb='${b.id}';renderAdm()">${b.nome}</button>`).join('');
+  document.getElementById('agenda').innerHTML=itens(adm.dia,adm.barb).map(i=>i.serv?`
+    <div class="row ${i.novo?'new':''}"><div class="hr">${i.h}</div>
+      <div class="who">${i.nome}<span>${i.serv.nome} · ${i.serv.dur} min</span></div>
+      ${i.novo?'<span class="pill">NOVO</span>':`<span class="val">${brl(i.serv.preco)}</span>`}</div>`:`
+    <div class="row free"><div class="hr" style="color:#6d665e">${i.h}</div><div class="who">Livre</div></div>`).join('');
+}
+render();
+</script>
+</body>
+</html>
