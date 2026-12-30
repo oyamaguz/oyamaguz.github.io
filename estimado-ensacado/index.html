@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estimado e ensacado | Gustavo Oyama</title>
+<meta name="description" content="Painel que compara o estimado com o classificado e o ensacado por unidade, material e lavoura. Dados fictícios.">
+<meta property="og:title" content="Estimado e ensacado | Gustavo Oyama">
+<meta property="og:description" content="O estimado contra o que foi classificado e ensacado, até a lavoura. Painel para usar no navegador, com dados fictícios.">
+<meta property="og:image" content="https://oyamaguz.github.io/img/og-estimado.jpg">
+<meta property="og:url" content="https://oyamaguz.github.io/estimado-ensacado/">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../bi/bi.css">
+<style>
+.pag{display:grid;gap:12px;padding:12px 22px 16px;grid-template-columns:270px minmax(0,1fr)}
+.med{display:grid;gap:10px}.med .c{cursor:pointer}.med .c.ap{opacity:.45}.med .tt{justify-content:center;padding-top:9px}
+.tab .tt{padding-bottom:10px;align-items:center;flex-wrap:wrap}.tab .tt .leg{padding:0}.tab .tt .bts{margin-left:auto;display:flex;gap:6px}
+.bts button{border:1px solid #D5D5D1;background:#F7F7F5;border-radius:4px;padding:4px 11px;font-size:13px;cursor:pointer}.bts button:hover{border-color:#9FA2A5}
+td:first-child,th:first-child{text-align:left}td:first-child{padding-left:12px}
+tr.n0 td{background:#ECEFE8!important;font-weight:650;border-bottom-color:#DDE3D6}tr.n2 td{color:var(--tinta2);font-size:13px}tr.n0 td:first-child,tr.n1 td:first-child{cursor:pointer}
+.ab{display:inline-grid;place-items:center;width:17px;height:17px;border:1px solid #A9ADB1;border-radius:3px;margin-right:9px;font-size:13px;line-height:1;background:#fff;color:var(--tinta);padding:0;cursor:pointer;vertical-align:middle;position:relative;top:-1px}
+tr.n1 td:first-child{padding-left:34px}tr.n2 td:first-child{padding-left:70px}
+.bp{display:inline-flex;align-items:center;gap:8px;width:104px}.bp u{flex:1;height:5px;background:#E1E3DE;border-radius:3px;overflow:hidden;text-decoration:none}.bp u i{display:block;height:100%;background:var(--verde2);border-radius:3px}.bp span{width:40px;text-align:right}
+tr.tot .bp u{background:#CDD8C1}
+@media (min-width:1100px) and (min-height:620px){body{height:100dvh;display:flex;flex-direction:column}.pag{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}.med{grid-template-rows:repeat(4,minmax(0,1fr));min-height:0}}
+@media (max-width:1099px),(max-height:619px){.pag{grid-template-columns:minmax(0,1fr)}.med{grid-template-columns:repeat(4,minmax(0,1fr))}.med .g{height:120px;flex:none}}
+@media (max-width:760px){.pag{padding:10px 16px 16px}.med{grid-template-columns:1fr 1fr}.tab .tt .bts{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="filtros" id="filtros"></div>
+<main class="pag" id="pag"></main>
+<script src="../bi/dados.js"></script>
+<script src="../bi/bi.js"></script>
+<script>
+"use strict";
+const ST = {"Finalizado": [COR.verde, T("Encerrado", "Closed")], "Em processo": [COR.ambar, T("Em processo", "In progress")], "Não iniciado": ["#B9A8E8", T("Não iniciado", "Not started")]}, LV = BASE.lavouras; LV.forEach(l => l.lav = l.id); let abertos = new Set(BASE.OPS);
+moldura({titulo: T("Estimado e ensacado", "Estimated and bagged"), sub: T("Do total da unidade até a lavoura, em sacos", "From the unit total down to the field, in bags")});
+$("pag").innerHTML = `<section class="med">${BASE.OPS.map((o, i) => `<div class="c" id="c${i}"><div class="tt"><h2>${nome(o)}</h2></div><div class="g" id="m${i}"></div></div>`).join("")}</section>
+<section class="c tab"><div class="tt"><h2>${T("Detalhamento por material", "Breakdown by material")}</h2><div class="leg">${Object.values(ST).map(([c, n]) => `<span><i style="background:${c};border-radius:50%"></i>${n}</span>`).join("")}</div><div class="bts"><button type="button" id="abre">${T("Abrir tudo", "Expand all")}</button><button type="button" id="fecha">${T("Recolher", "Collapse")}</button></div></div><div class="rol" id="tb"></div></section>`;
+barraFiltros([{k: "op", rot: T("Operação", "Operation")}, {k: "mat", rot: "Material"}, {k: "lav", rot: T("Lavoura", "Field")}, {k: "stC", rot: T("Classificação", "Grading"), fmt: x => ST[x][1]}, {k: "stE", rot: T("Ensaque", "Bagging"), fmt: x => ST[x][1]}], LV);
+$("abre").onclick = () => { LV.forEach(l => { abertos.add(l.op); abertos.add(l.op + "|" + l.mat); }); atualiza(); }; $("fecha").onclick = () => { abertos.clear(); atualiza(); };
+const agr = g => { const st = k => g.every(l => l[k] === "Finalizado") ? "Finalizado" : g.every(l => l[k] === "Não iniciado") ? "Não iniciado" : "Em processo", fim = g.filter(l => l.stE === "Finalizado"); return {est: soma(g, l => l.est), cl: soma(g, l => l.cl), en: soma(g, l => l.en), sc: st("stC"), se: st("stE"), va: fim.length ? soma(fim, l => l.en - l.est) : null}; };
+const bp = v => `<span class="bp"><u><i style="width:${Math.min(100, v * 100)}%"></i></u><span>${pct(v)}</span></span>`, sts = s => `<span class="st"><i style="background:${ST[s][0]}"></i>${ST[s][1]}</span>`;
+const lin = (cl, rot, a, id) => `<tr class="${cl}"${id ? ` data-id="${esc(id)}"` : ""}><td>${id ? `<button type="button" class="ab" aria-expanded="${abertos.has(id)}" aria-label="${esc(rot)}">${abertos.has(id) ? "−" : "+"}</button>` : ""}${esc(rot)}</td><td>${nf(a.est)}</td><td>${nf(a.cl)}</td><td>${bp(a.cl / a.est)}</td><td>${sts(a.sc)}</td><td>${nf(a.en)}</td><td>${bp(a.en / a.est)}</td><td>${sts(a.se)}</td><td class="${a.va == null ? "" : a.va < 0 ? "neg" : "pos"}">${a.va == null ? "" : sinal(a.va)}</td></tr>`;
+$("tb").onclick = e => { const r = e.target.closest("tr[data-id]"); if (!r || e.target.closest("td") !== r.firstElementChild) return; const k = r.dataset.id; abertos.has(k) ? abertos.delete(k) : abertos.add(k); atualiza(); };
+comeca(() => {
+  BASE.OPS.forEach((o, i) => { const g = LV.filter(l => l.op === o && passa(l, "op")), a = agr(g); $("c" + i).classList.toggle("ap", !!apaga("op", o)); $("c" + i).onclick = e => alterna("op", o, e.ctrlKey || e.metaKey); medidor($("m" + i), {v: a.en, max: a.est, f: v => nf(v), cor: COR_UN[o], folga: 34, sub: T("de ", "of ") + nf(a.est), pontas: false, tip: tt(nome(o), [tl(COR_UN[o], T("Ensacado", "Bagged"), nf(a.en)), tl("#E9E9E6", T("Estimado", "Estimated"), nf(a.est))], [T("Ensacado do estimado", "Bagged of estimated"), pct(a.en / a.est, 1)])}); });
+  const xs = LV.filter(l => passa(l)), el = $("tb"), sc = el.scrollTop; let h = `<table><thead><tr>${[T("Unidade", "Unit"), T("Estimado", "Estimated"), T("Classificado", "Graded"), "%", T("Classificação", "Grading"), T("Ensacado", "Bagged"), "%", T("Ensaque", "Bagging"), T("Variação", "Variance")].map(t => `<th scope="col"><button type="button" tabindex="-1" style="cursor:default${t === T("Unidade", "Unit") ? ";text-align:left" : ""}">${t}</button></th>`).join("")}</tr></thead><tbody>`;
+  BASE.OPS.forEach(o => { const g = xs.filter(l => l.op === o); if (!g.length) return; h += lin("n0", nome(o), agr(g), o); if (!abertos.has(o)) return; [...grupo(g, l => l.mat)].map(([m, q]) => [m, q, agr(q)]).sort((a, b) => b[2].est - a[2].est).forEach(([m, q, a]) => { const id = o + "|" + m; h += lin("n1", nome(m), a, id); if (abertos.has(id)) [...q].sort((a, b) => b.est - a.est).forEach(l => h += lin("n2", l.id, agr([l]))); }); });
+  if (xs.length) h += lin("tot", "Total", agr(xs)); el.innerHTML = h + "</tbody></table>"; el.scrollTop = sc; if (!xs.length) nada(el, true);
+});
+</script>
+</body>
+</html>

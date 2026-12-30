@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recebimento | Gustavo Oyama</title>
+<meta name="description" content="Painel de recebimento de safra: cargas, umidade, refugo, tempo da lavoura à descarga e reserva contra entrega. Dados fictícios.">
+<meta property="og:title" content="Recebimento | Gustavo Oyama">
+<meta property="og:description" content="Cada carga, da saída da lavoura ao fim da descarga. Painel para usar no navegador, com dados fictícios.">
+<meta property="og:image" content="https://oyamaguz.github.io/img/og-recebimento.jpg">
+<meta property="og:url" content="https://oyamaguz.github.io/recebimento/">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../bi/bi.css">
+<style>
+.pag{display:grid;gap:10px;padding:10px 22px 14px;grid-template-columns:182px minmax(0,1fr) minmax(0,1fr)}
+.ks{display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-row:1/4}
+.ks .k{grid-column:1/-1}.ks .k.m{grid-column:auto;padding-left:4px;padding-right:4px}
+.pag .larga{grid-column:2/4}
+#cargas{overflow-x:auto;overflow-y:hidden;margin:0 12px 0 0}
+#cargas .esteira{position:relative;height:100%}
+#cargas .janela{position:sticky;left:0;height:100%;overflow:hidden}
+.res{font-size:13px;color:var(--tinta2)}.res b{color:var(--tinta);font-size:16px;font-weight:650}
+@media (min-width:1100px) and (min-height:620px){body{height:100dvh;display:flex;flex-direction:column}.pag{flex:1;min-height:0;grid-template-rows:repeat(3,minmax(0,1fr))}}
+@media (max-width:1099px),(max-height:619px){.pag{grid-template-columns:1fr 1fr}.ks{grid-column:1/-1;grid-row:auto;grid-template-columns:repeat(4,1fr)}.ks .k,.ks .k.m{grid-column:auto}.pag .larga{grid-column:1/-1}.g{height:270px;flex:none}}
+@media (max-width:760px){.pag{grid-template-columns:minmax(0,1fr);padding:10px 16px 16px}.ks{grid-template-columns:1fr 1fr}.rs.g{height:auto;flex-direction:column}.rs .rsv{height:200px;flex:none}.rs .lgv{flex:none}}
+</style>
+</head>
+<body>
+<div class="filtros" id="filtros"></div>
+<main class="pag" id="pag"></main>
+<script src="../bi/dados.js"></script>
+<script src="../bi/bi.js"></script>
+<script>
+"use strict";
+const FX = [["20-25", 25, "#C2521C"], ["25-28", 28, "#EDA679"], ["28-32", 32, "#B9BEC4"], ["32-35", 35, "#9CC3F0"], ["35-37", 37, "#5E9FE6"], ["37-40", 40, "#2B77CF"], ["40-45", 99, "#174C8C"]], LIM_T = 18, LIM_D = 1.5;
+const L = BASE.cargas; L.forEach(c => { c.fx = FX.find(f => c.um < f[1])[0]; c.tot = c.transp + c.patio + c.desc; });
+SEL.fx = new Set();
+moldura({titulo: T("Recebimento", "Receiving"), sub: T("Cada carga, da saída da lavoura ao fim da descarga", "Every load, from leaving the field to the end of unloading")});
+const KS = [["cg", T("Cargas recebidas", "Loads received")], ["di", T("Dias de operação", "Days of operation")], ["to", T("Total recebido (t)", "Total received (t)")], ["pc", T("Peso por carga (t)", "Weight per load (t)")], ["td", T("Toneladas por dia", "Tonnes per day")], ["rf", T("Refugo", "Refuse")], ["um", T("Umidade", "Moisture")], ["at", T("Tempo até a descarga", "Time until unloading")], ["tr", T("Transporte", "Transport"), 1], ["pa", T("Pátio", "Yard"), 1], ["de", T("Tempo de descarga", "Unloading time")]];
+$("pag").innerHTML = `<section class="ks">${KS.map(([k, r, m]) => `<div class="c k${m ? " m" : ""}"><div class="r">${r}</div><div class="n" id="${k}">0</div></div>`).join("")}</section>
+<section class="c"><div class="tt"><h2>${T("Volume por material", "Volume by material")}</h2><p>t</p></div><div class="g" id="mat"></div></section>
+<section class="c"><div class="tt"><h2>${T("Da saída da lavoura ao fim da descarga", "From field exit to end of unloading")}</h2><p>${T("horas por carga", "hours per load")}</p></div><div class="g" id="cargas"><div class="esteira"><div class="janela"></div></div></div><div class="leg" id="lgc"></div></section>
+<section class="c"><div class="tt"><h2>${T("Entrega por faixa de umidade", "Deliveries by moisture range")}</h2><p>t</p></div><div class="g" id="fx"></div><div class="leg" id="lgf"></div></section>
+<section class="c"><div class="tt"><h2>${T("Tempo médio de descarga por faixa de umidade", "Average unloading time by moisture range")}</h2><p>${T("horas", "hours")}</p></div><div class="g" id="dfx"></div></section>
+<section class="c larga"><div class="tt"><h2>${T("Reserva e entrega por semana", "Reservation and delivery by week")}</h2><p>t</p><div class="dir res" id="res"></div></div><div class="g" id="sem"></div><div class="leg" id="lgs"></div></section>`;
+barraFiltros([{k: "local", rot: T("Local de produção", "Growing site")}, {k: "un", rot: T("Unidade", "Unit")}, {k: "mat", rot: "Material"}, {k: "lav", rot: T("Lavoura", "Field")}, {k: "ticket", rot: "Ticket"}, {k: "sem", rot: T("Semana", "Week"), fmt: dt}], L);
+const ST = [{k: "t", nome: T("Transporte", "Transport"), cor: COR.agua, f: c => c.transp}, {k: "p", nome: T("Pátio", "Yard"), cor: COR.azul, f: c => c.patio}, {k: "d", nome: T("Descarga", "Unloading"), cor: COR.laranja, f: c => c.desc}];
+$("lgc").innerHTML = legenda([...ST, {nome: T(`limite ${LIM_T} h`, `limit ${LIM_T} h`), tr: 1}]); $("lgf").innerHTML = legenda(FX.map(f => ({nome: f[0].replace("-", T(" a ", " to ")) + "%", cor: f[2]})));
+
+/* carga a carga: só desenha a parte visível da esteira */
+const cx = $("cargas"), est = cx.firstElementChild, jan = est.firstElementChild, PASSO = 21; let vis = [];
+function cargaACarga(mov) {
+  const w = cx.clientWidth, tot = Math.max(w, vis.length * PASSO + 34); est.style.width = tot + "px"; jan.style.width = w + "px"; const c = cena(jan), h = c.h, ms = [], mB = 46, mT = 20, H = h - mB - mT, top = 24, y = v => mT + H * (1 - v / top), ini = Math.floor(cx.scrollLeft / PASSO), n = Math.ceil(w / PASSO) + 1, x0 = 34 - cx.scrollLeft; if (nada(jan, !vis.length)) return c.pinta([]);
+  [0, 6, 12, 18, 24].forEach(t => ms.push(ln("g" + t, 34, y(t), w, y(t), t ? COR.trilho : "#CFCFCB")));
+  vis.slice(ini, ini + n).forEach((g, i) => { const x = x0 + (ini + i) * PASSO; let a = 0; if (x < 30) return; ST.forEach((s, j) => { const v = s.f(g), y1 = y(a + v), y0 = y(a); a += v; ms.push({k: `${mov ? i : ini + i}|${s.k}`, t: j === 2 ? "col" : "rect", a: {x: x + 2, y: y1 + (j === 2 ? 0 : 1), width: PASSO - 5, height: Math.max(.5, y0 - y1 - (j === 2 ? 0 : 1))}, e: {y: y(0), height: 0}, s: {fill: s.cor}}); });
+    ms.push({k: `v${mov ? i : ini + i}`, t: "text", a: {x: x + PASSO / 2 - .5, y: y(a) - 5}, e: {y: y(0)}, x: nf(a), s: {class: a > LIM_T ? "v" : "p", "text-anchor": "middle", style: "font-size:10.5px"}}, {k: `c${mov ? i : ini + i}`, t: "text", a: {x: 0, y: 0}, x: g.ticket.slice(-5), s: {class: "p", style: `font-size:10px;transform:translate(${x + PASSO / 2 + 3}px,${h - 8}px) rotate(-90deg)`, "text-anchor": "start"}},
+      {k: `h${mov ? i : ini + i}`, t: "rect", a: {x, y: 0, width: PASSO, height: h}, s: {fill: "transparent"}, tip: () => tt(`${T("Carga", "Load")} ${g.ticket}`, ST.map(s => tl(s.cor, s.nome, hm(s.f(g)))), [T("Total", "Total"), hm(g.tot)], `${nome(g.un)}, ${T("lavoura", "field")} ${g.lav}, ${dt(g.dia)}`), ir: m => alterna("ticket", g.ticket, m)}); });
+  ms.push({k: "cobre", t: "rect", a: {x: 0, y: 0, width: 33, height: h}, s: {fill: "#fff"}}); [0, 6, 12, 18, 24].forEach(t => ms.push(tx("t" + t, 27, y(t) + 4, t, {an: "end", c: "p"}))); ms.push(ln("lim", 34, y(LIM_T), w, y(LIM_T), "#3E4144", 1.5, "6 4")); c.pinta(ms, mov ? undefined : 0);
+}
+cx.addEventListener("scroll", () => cargaACarga(false), {passive: true});
+
+comeca(() => {
+  const xs = L.filter(c => passa(c)), kg = soma(xs, c => c.peso), dias = new Set(xs.map(c => c.dia)).size, ref = kg ? soma(xs, c => c.ref * c.peso) / kg : 0, um = kg ? soma(xs, c => c.um * c.peso) / kg : 0, ate = media(xs, c => c.transp + c.patio);
+  kpi("cg", xs.length, v => nf(v)); kpi("di", dias, v => nf(v)); kpi("to", kg, v => nf(v)); kpi("pc", xs.length ? kg / xs.length : 0, v => nf(v, 1)); kpi("td", dias ? kg / dias : 0, v => nf(v)); kpi("rf", ref, v => nf(v, 2) + "%", ref <= 6 ? "ok" : "ruim"); kpi("um", um, v => nf(v, 1) + "%", um >= 27 && um <= 35 ? "ok" : "ruim");
+  kpi("at", ate, hm, ate <= 10 ? "ok" : "ruim"); kpi("tr", media(xs, c => c.transp), hm); kpi("pa", media(xs, c => c.patio), hm); kpi("de", media(xs, c => c.desc), hm);
+  const pm = [...grupo(L.filter(c => passa(c, "mat")), c => c.mat)].map(([k, g]) => [k, soma(g, c => c.peso), g]).sort((a, b) => b[1] - a[1]), tm = soma(pm, x => x[1]);
+  rosca($("mat"), {itens: pm.map(([k, v, g]) => ({k, rot: nome(k), v, cor: COR_MAT[k], ap: apaga("mat", k), ir: m => alterna("mat", k, m), tip: tt(nome(k), [tl(COR_MAT[k], T("Recebido", "Received"), nf(v) + " t"), tl("", T("Participação", "Share"), pct(v / tm, 1)), tl("", T("Cargas", "Loads"), nf(g.length))])})), f: v => nf(v), un: "t"});
+  vis = xs; if (!cx._foi && cx.clientWidth) { cx._foi = 1; cargaACarga(true); cx.scrollLeft = PASSO * Math.max(0, xs.findIndex(c => c.tot > LIM_T) - 9); } cx.scrollLeft = Math.min(cx.scrollLeft, Math.max(0, xs.length * PASSO - cx.clientWidth)); cargaACarga(true);
+  const gf = grupo(L.filter(c => passa(c, "fx")), c => c.fx), tf = soma([...gf.values()], g => soma(g, c => c.peso)), linha = f => { const g = gf.get(f[0]) || [], v = soma(g, c => c.peso), d = media(g, c => c.desc); return {k: f[0], rot: f[0].replace("-", T(" a ", " to ")) + "%", v, d, cor: f[2], ap: apaga("fx", f[0]), ir: m => alterna("fx", f[0], m), tip: tt(T("Umidade ", "Moisture ") + f[0].replace("-", T(" a ", " to ")) + "%", [tl(f[2], T("Entregue", "Delivered"), nf(v) + " t"), tl("", T("Participação", "Share"), pct(v / tf, 1)), tl("", T("Cargas", "Loads"), nf(g.length)), tl("", T("Descarga média", "Average unloading"), hm(d))])}; }, fs = FX.map(linha);
+  faixa($("fx"), {itens: fs, f: v => nf(v)}); barras($("dfx"), {itens: fs.filter(f => f.v).map(f => ({...f, v: f.d})), f: hm, dentro: true, mL: 74, mR: 20, linhas: [{v: LIM_D, nome: T("limite 01:30", "limit 01:30")}], mT: 26});
+  const so = ["local", "mat", "lav", "ticket", "fx"].some(k => SEL[k].size), gs = grupo(L.filter(c => passa(c, "sem")), c => c.sem), S = [...(so ? [] : [{k: "r", nome: T("Reserva", "Reservation"), cor: COR.grafite}]), {k: "e", nome: T("Entrega", "Delivery"), cor: COR.verde}], cats = BASE.semanasR.map(s => { const e = soma(gs.get(s) || [], c => c.peso), r = soma(BASE.reservas.filter(x => !SEL.un.size || SEL.un.has(x.op.slice(0, 9))), x => x.porSem.find(p => p.sem === s).ton);
+    return {k: s, rot: dt(s), v: {r, e}, ap: apaga("sem", s), ir: m => alterna("sem", s, m), tip: tt(T("Semana de ", "Week of ") + dt(s, true), [...(so ? [] : [tl(COR.grafite, T("Reserva", "Reservation"), nf(r) + " t")]), tl(COR.verde, T("Entrega", "Delivery"), nf(e) + " t")], so ? null : [T("Entregue da reserva", "Delivered of reservation"), pct(e / r)], so ? T("A reserva existe só por unidade e semana.", "Reservations exist only by unit and week.") : "")}; });
+  $("lgs").innerHTML = legenda(S); colunas($("sem"), {cats, series: S, eixo: false, mT: 30, larg: 52, pc: (c, s) => s.k === "e" && !so && c.v.e && c.v.r ? pct(c.v.e / c.v.r) : ""}); const cs = cats.filter(c => !SEL.sem.size || SEL.sem.has(c.k)), sr = soma(cs, c => c.v.r), se = soma(cs, c => c.v.e); $("res").innerHTML = so ? "" : `${T("Entregue", "Delivered")} <b>${nf(se)} t</b> ${T("de", "of")} ${nf(sr)} t, <b>${pct(se / sr)}</b>`;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secagem e debulha | Gustavo Oyama</title>
+<meta name="description" content="Painel de secagem e debulha: dry rate por câmara, tempo e umidade de inversão, ressecagem e volume debulhado. Dados fictícios.">
+<meta property="og:title" content="Secagem e debulha | Gustavo Oyama">
+<meta property="og:description" content="Dry rate por câmara, inversão, ressecagem e volume debulhado. Painel para usar no navegador, com dados fictícios.">
+<meta property="og:image" content="https://oyamaguz.github.io/img/og-secagem.jpg">
+<meta property="og:url" content="https://oyamaguz.github.io/secagem/">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../bi/bi.css">
+<style>
+.pag{display:grid;gap:10px;padding:10px 22px 14px;grid-template-columns:150px minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}
+.ks{display:grid;gap:10px;grid-row:1/4}
+.disp{grid-row:2/4;grid-column:2}
+.disp .corpo{flex:1;min-height:0;display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 34px;padding:4px 16px 6px 4px}
+.disp .corpo .ry{padding:14px 0 26px 8px}.disp .corpo .rx{grid-column:2;padding-left:36px;padding-right:8px}
+.disp .tt .fl{width:150px;max-width:none;flex:none}.disp .tt{align-items:center}
+.disp .tt .fl .rot{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.disp .tt .fl .lista{left:auto;right:0}
+.dois{grid-column:3/5}
+@media (min-width:1100px) and (min-height:620px){body{height:100dvh;display:flex;flex-direction:column}.pag{flex:1;min-height:0;grid-template-rows:minmax(0,1.12fr) minmax(0,1fr) minmax(0,1fr)}}
+@media (max-width:1099px),(max-height:619px){.pag{grid-template-columns:1fr 1fr}.ks{grid-column:1/-1;grid-row:auto;grid-template-columns:repeat(5,1fr)}.disp,.dois,.mat{grid-column:1/-1;grid-row:auto}.g{height:260px;flex:none}.disp .g{height:auto}.disp .corpo{height:360px;flex:none}}
+@media (max-width:760px){.pag{grid-template-columns:minmax(0,1fr);padding:10px 16px 16px}.ks{grid-template-columns:1fr 1fr}.rs.g{height:auto;flex-direction:column}.rs .rsv{height:200px;flex:none}.rs .lgv{flex:none}}
+</style>
+</head>
+<body>
+<div class="filtros" id="filtros"></div>
+<main class="pag" id="pag"></main>
+<script src="../bi/dados.js"></script>
+<script src="../bi/bi.js"></script>
+<script>
+"use strict";
+const K = BASE.camaras, DR = [3.5, 5.5], INV = 22, UF = [11, 13], COR_SEG = {"00": COR.verde, S1: COR.amarelo, S2: COR.azul, S3: COR.violeta}; let modo = "Final", dx = [20, 40], dy = [2, 9];
+moldura({titulo: T("Secagem e debulha", "Drying and shelling"), sub: T("Câmara a câmara: inversão, dry rate e volume debulhado", "Chamber by chamber: reversal, dry rate and shelled volume")});
+const KS = [["n", T("Câmaras secas", "Chambers dried")], ["re", T("Com ressecagem", "Re-dried")], ["pr", T("% com ressecagem", "% re-dried")], ["db", T("Total debulhado (t)", "Total shelled (t)")], ["hr", T("Média de horas de secagem", "Average drying hours")]], car = (id, t, s, cl = "") => `<section class="c ${cl}"><div class="tt"><h2>${t}</h2><p>${s}</p></div><div class="g" id="${id}"></div></section>`;
+$("pag").innerHTML = `<section class="ks">${KS.map(([k, r]) => `<div class="c k"><div class="r">${r}</div><div class="n" id="${k}">0</div></div>`).join("")}</section>
+${car("mat", T("Debulhado por material", "Shelled by material"), "t", "mat")}${car("seg", T("Debulhado por segregação", "Shelled by segregation"), "t", "dois")}
+<section class="c disp"><div class="tt"><h2>${T("Dry rate por câmara", "Dry rate by chamber")}</h2><p>${T("horas por ponto de umidade", "hours per moisture point")}</p><div class="dir" id="modo"></div></div><div class="corpo"><div class="ry"><div id="ry"></div></div><div class="g" id="disp"></div><div class="rx"><div id="rx"></div></div></div></section>
+${car("inv", T("Tempo de inversão", "Reversal time"), T("horas, real e mínimo", "hours, actual and minimum"))}${car("uin", T("Umidade de inversão", "Moisture at reversal"), T("%, média", "%, average"))}${car("dr", "Dry rate", T("h por ponto, média", "h per point, average"))}${car("uf", T("Umidade final da debulha", "Final moisture at shelling"), T("%, média", "%, average"))}`;
+barraFiltros([{k: "un", rot: T("Unidade", "Unit")}, {k: "mat", rot: "Material"}, {k: "lav", rot: T("Lavoura", "Field")}, {k: "seg", rot: T("Segregação", "Segregation"), fmt: x => x}], K);
+escolha($("modo"), T("Passe", "Pass"), ["Final", "Passe 1", "Passe 2"], modo, v => { modo = v; atualiza(); });
+regua($("ry"), {min: 0, max: 11, passo: .5, ini: dy, vert: true, nome: "Dry rate", muda: (a, b) => { dy = [a, b]; espalha(0); }}); regua($("rx"), {min: 20, max: 40, passo: 1, inv: true, nome: T("Umidade inicial", "Starting moisture"), muda: (a, b) => { dx = [a, b]; espalha(0); }}); $("ry").parentNode.style.height = "100%";
+const PT = {Final: c => [c.ui, c.fin], "Passe 1": c => [c.ui, c.p1], "Passe 2": c => [c.inv, c.p2]};
+function espalha(dur) {
+  const el = $("disp"), c = cena(el), {w, h} = c, mL = 36, mR = 34, mT = 12, mB = 34, ms = [], xs = K.filter(k => passa(k)), X = v => mL + (w - mL - mR) * (dx[1] - v) / (dx[1] - dx[0]), Y = v => mT + (h - mT - mB) * (1 - (v - dy[0]) / (dy[1] - dy[0])); if (nada(el, !xs.length)) return c.pinta([]);
+  for (let v = Math.ceil(dy[0]); v <= dy[1]; v += dy[1] - dy[0] > 5 ? 2 : 1) ms.push(ln("gy" + v, mL, Y(v), w - mR, Y(v), v === dy[0] ? "#CFCFCB" : COR.trilho), tx("ty" + v, mL - 8, Y(v) + 4, v, {an: "end", c: "p"})); for (let v = Math.ceil(dx[0]); v <= dx[1]; v++) if (v % (dx[1] - dx[0] > 10 ? 5 : 2) === 0) ms.push(tx("tx" + v, X(v), h - mB + 16, v, {c: "p"}));
+  ms.push(tx("ex", mL + (w - mL - mR) / 2, h - 3, T("umidade inicial do passe (%)", "starting moisture of the pass (%)"), {c: "p", s: {style: "font-size:11.5px"}}));
+  xs.forEach(k => { const [a, b] = PT[modo](k), f = b < DR[0] || b > DR[1], d = a >= dx[0] && a <= dx[1] && b >= dy[0] && b <= dy[1]; if (!d) return; ms.push({k: k.id, t: "circle", a: {cx: X(a), cy: Y(b), r: 4.2, op: f ? .92 : .62}, e: {r: 0}, s: {fill: f ? COR.laranja : COR.grafite, stroke: "#fff", "stroke-width": 1}, ir: m => alterna("lav", k.lav, m), tip: () => tt(`${T("Câmara", "Chamber")} ${k.id}`, [tl(f ? COR.laranja : COR.grafite, "Dry rate", nf(b, 2)), tl("", T("Umidade inicial", "Starting moisture"), nf(a, 1) + "%"), tl("", T("Horas de secagem", "Drying hours"), nf(k.horas)), tl("", T("Debulhado", "Shelled"), nf(k.deb, 1) + " t")], null, `${nome(k.un)}, ${nome(k.mat)}, ${T("lavoura", "field")} ${k.lav}`)}); });
+  DR.forEach((v, i) => { if (v > dy[0] && v < dy[1]) ms.push(ln("l" + i, mL, Y(v), w - mR, Y(v), "#3E4144", 1.5, "6 4"), tx("lt" + i, w - mR + 6, Y(v) + 4, nf(v, 1), {an: "start", c: "p"})); }); c.pinta(ms, dur);
+}
+comeca(() => {
+  const xs = K.filter(k => passa(k)), deb = soma(xs, k => k.deb), re = xs.filter(k => k.re).length; kpi("n", xs.length, v => nf(v)); kpi("re", re, v => nf(v)); kpi("pr", xs.length ? re / xs.length : 0, v => pct(v, 1), re / xs.length <= .08 ? "ok" : "ruim"); kpi("db", deb, v => nf(v)); kpi("hr", media(xs, k => k.horas), v => nf(v));
+  const fat = (d, cor) => { const g = [...grupo(K.filter(k => passa(k, d)), k => k[d])].map(([k, x]) => [k, soma(x, c => c.deb), x]).sort((a, b) => b[1] - a[1]), t = soma(g, x => x[1]); return {itens: g.map(([k, v, x]) => ({k, rot: nome(k), v, cor: cor[k], ap: apaga(d, k), ir: m => alterna(d, k, m), tip: tt(nome(k), [tl(cor[k], T("Debulhado", "Shelled"), nf(v) + " t"), tl("", T("Participação", "Share"), pct(v / t, 1)), tl("", T("Câmaras", "Chambers"), nf(x.length))])})), f: v => nf(v), un: "t"}; };
+  rosca($("mat"), fat("mat", COR_MAT)); rosca($("seg"), fat("seg", COR_SEG)); espalha();
+  const gu = grupo(K.filter(k => passa(k, "un")), k => k.un), us = BASE.UN.filter(u => gu.has(u)), cat = (vs, tip) => us.map(u => { const g = gu.get(u); return {k: u, rot: nome(u), v: vs(g), cor: COR_UN[u], ap: apaga("un", u), ir: m => alterna("un", u, m), tip: tip(u, g)}; });
+  const real = {k: "r", nome: T("Real", "Actual"), cor: COR.grafite}, dev = {k: "d", nome: T("Mínimo", "Minimum"), cor: "#C9CCD0"};
+  colunas($("inv"), {series: [real, dev], eixo: false, larg: 40, mT: 22, cats: cat(g => ({r: media(g, k => k.hInv), d: media(g, k => k.hDev)}), (u, g) => tt(nome(u), [tl(real.cor, T("Tempo real", "Actual time"), nf(media(g, k => k.hInv), 1) + " h"), tl(dev.cor, T("Tempo mínimo", "Minimum time"), nf(media(g, k => k.hDev), 1) + " h")])), fV: v => nf(v)});
+  colunas($("uin"), {series: [{k: "v", cor: COR.grafite}], min: 10, max: 25, ticks: [10, 15, 20, 25], larg: 52, mT: 14, linhas: [{v: INV, nome: "22%"}], fora: 1, mR: 36, faixas: [{a: INV, b: 25}], cats: cat(g => ({v: media(g, k => k.inv)}), (u, g) => tt(nome(u), [tl(COR_UN[u], T("Umidade de inversão", "Moisture at reversal"), nf(media(g, k => k.inv), 1) + "%")])), fV: v => nf(v, 1)});
+  const pas = [["Final", "fin", COR.grafite], ["Passe 1", "p1", COR.azul], ["Passe 2", "p2", COR.verde]]; colunas($("dr"), {series: [{k: "v", cor: COR.grafite}], min: 0, max: 8, ticks: [0, 2, 4, 6, 8], larg: 52, mT: 14, linhas: DR.map(v => ({v, nome: nf(v, 1)})), fora: 1, mR: 30, cats: !xs.length ? [] : pas.map(([n, k, cor]) => ({k: n, rot: nome(n), v: {v: media(xs, x => x[k])}, cor, tip: tt(nome(n), [tl(cor, "Dry rate", nf(media(xs, x => x[k]), 2))])})), fV: v => nf(v, 1)});
+  colunas($("uf"), {series: [{k: "v", cor: COR.grafite}], min: 8, max: 14, ticks: [8, 10, 12, 14], larg: 52, mT: 14, linhas: UF.map(v => ({v, nome: v + "%"})), fora: 1, mR: 36, cats: cat(g => ({v: media(g, k => k.uf)}), (u, g) => tt(nome(u), [tl(COR_UN[u], T("Umidade final", "Final moisture"), nf(media(g, k => k.uf), 1) + "%")])), fV: v => nf(v, 1)});
+});
+</script>
+</body>
+</html>

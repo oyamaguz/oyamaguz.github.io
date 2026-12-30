@@ -2,444 +2,147 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gustavo Oyama</title>
-<meta name="description" content="Gustavo Oyama, análise de dados e BI para operações de produção: painéis em Power BI, planilhas de planejamento e automação de lançamentos em ERP.">
+<meta name="description" content="Portfólio de Gustavo Oyama: Central de Operações, painéis de recebimento, secagem, reservas, classificação e ensaque, automação de SAP, planilhas e sites. Tudo abre e funciona no navegador.">
+<link rel="canonical" href="https://oyamaguz.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oyamaguz.github.io/">
 <meta property="og:title" content="Gustavo Oyama">
-<meta property="og:description" content="Análise de dados e BI para operações de produção. Três projetos com demonstrações navegáveis.">
-<meta property="og:image" content="https://oyamaguz.github.io/img/monitoramento_pt.webp">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
-<style>
-/* layout: apresentação curta, três projetos na primeira tela, depois um estudo de cada projeto, sobre e contato */
-:root{
-  --bg:#F4F5F6; --surface:#FFFFFF; --sunk:#E9ECEF; --ink:#1E2227; --ink-2:#454C55; --muted:#6B747F; --line:#D9DDE1;
-  --accent:#2F6690; --auto:#0F766E; --manual:#B7792B; --soft:#C9D6E2;
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#16191C; --surface:#1E2226; --sunk:#272C32; --ink:#E6E9EC; --ink-2:#C3C9CF; --muted:#959EA8; --line:#31373D;
-  --accent:#86B3D8; --auto:#2BA394; --manual:#D49A4E; --soft:#3A4652; color-scheme:dark;
-}}
-:root[data-theme="dark"]{
-  --bg:#16191C; --surface:#1E2226; --sunk:#272C32; --ink:#E6E9EC; --ink-2:#C3C9CF; --muted:#959EA8; --line:#31373D;
-  --accent:#86B3D8; --auto:#2BA394; --manual:#D49A4E; --soft:#3A4652; color-scheme:dark;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
-a{color:var(--accent)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.wrap{max-width:1160px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
-h1,h2,h3{text-wrap:balance}
-.n{font-variant-numeric:tabular-nums}
-
-/* topo */
-.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
-.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:56px}
-.nav .me{font-weight:700;color:var(--ink);text-decoration:none}
-.nav nav{display:flex;gap:24px;align-items:center;font-size:14.5px}
-.nav nav a{color:var(--ink-2);text-decoration:none}
-.nav nav a:hover{color:var(--ink)}
-.lang{display:inline-flex;border:1px solid var(--line);border-radius:3px;overflow:hidden}
-.lang button{background:none;border:0;padding:2px 8px;cursor:pointer;font:600 12px "Public Sans",sans-serif;color:var(--ink-2)}
-.lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-
-/* apresentação */
-.intro{padding:56px 0 36px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 40px;align-items:end}
-.intro h1{margin:0;font-size:clamp(32px,4vw,44px);line-height:1.1;font-weight:700;letter-spacing:-.02em}
-.intro p{margin:10px 0 0;font-size:18px;color:var(--ink-2);max-width:60ch}
-.intro .role{margin-top:8px;font-size:15px;color:var(--muted)}
-.intro .where{font-size:14.5px;color:var(--muted);text-align:right;white-space:nowrap}
-.intro .where a{display:block;margin-top:2px}
-
-/* projetos em destaque */
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
-.card{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden;transition:border-color .15s}
-.card:hover{border-color:var(--ink-2)}
-.card img{display:block;width:100%;height:auto;aspect-ratio:16/9;border-bottom:1px solid var(--line);background:var(--sunk)}
-.card .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
-.card .kind{font-size:13px;color:var(--muted)}
-.card h2{margin:0;font-size:19px;line-height:1.25;letter-spacing:-.01em}
-.card p{margin:0;font-size:15px;color:var(--ink-2)}
-.card .fact{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--ink-2);display:flex;justify-content:space-between;gap:12px;align-items:baseline}
-.card .fact b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-.card .go{color:var(--accent);font-weight:600;white-space:nowrap}
-.note{margin:14px 0 0;font-size:13.5px;color:var(--muted)}
-
-/* estudos de cada projeto */
-.study{margin-top:96px;padding-top:40px;border-top:1px solid var(--line);display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px}
-.study .meta{position:sticky;top:84px;align-self:start}
-.study .meta .kind{font-size:13.5px;color:var(--muted)}
-.study .meta h2{margin:2px 0 14px;font-size:24px;line-height:1.2;letter-spacing:-.015em}
-.study dl{margin:0 0 18px;font-size:14px}
-.study dt{color:var(--muted);margin-top:10px}
-.study dd{margin:0;color:var(--ink-2)}
-.btn{display:inline-block;padding:9px 16px;border-radius:3px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;font-size:14.5px}
-.btn:hover{background:var(--accent);color:#fff}
-.study .pic{display:block;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:0 0 28px;background:var(--surface);transition:border-color .15s}
-.study .pic:hover{border-color:var(--ink-2)}
-.study .pic img{display:block;width:100%;height:auto;aspect-ratio:16/9}
-.study h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--muted)}
-.study .txt p{margin:0 0 22px;color:var(--ink-2);max-width:66ch}
-.study .txt ul{margin:0 0 22px;padding-left:18px;color:var(--ink-2);max-width:66ch}
-.study .txt li{margin:5px 0}
-
-/* resultado da automação */
-.res{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:20px 22px;margin:4px 0 24px}
-.cmp{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:10px 14px;align-items:center;font-size:14.5px}
-.cmp .bar{height:12px;background:var(--sunk);border-radius:2px;overflow:hidden}
-.cmp .bar i{display:block;height:100%;border-radius:2px}
-.cmp b{text-align:right;font-variant-numeric:tabular-nums;font-size:17px}
-.res .cap{margin:10px 0 0;font-size:13px;color:var(--muted)}
-.res hr{border:0;border-top:1px solid var(--line);margin:20px 0 16px}
-.res h4{margin:0;font-size:15px;font-weight:600}
-.legend{display:flex;gap:16px;font-size:13px;color:var(--ink-2);margin-top:4px}
-.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-.chart{margin-top:8px}
-.chart svg{display:block;width:100%;height:auto;overflow:visible}
-.chart text{font-family:"Public Sans",system-ui,sans-serif}
-.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
-.figs b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.figs span{font-size:13.5px;color:var(--ink-2)}
-
-/* sobre */
-.about{margin-top:96px;padding-top:40px;border-top:1px solid var(--line);display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px}
-.about h2{margin:0;font-size:24px;letter-spacing:-.015em}
-.about .txt>p{margin:0 0 16px;color:var(--ink-2);max-width:66ch}
-.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px;margin-top:28px}
-.cols h3{margin:0 0 8px;font-size:15px;font-weight:600;color:var(--muted)}
-.rows{margin:0;padding:0;list-style:none}
-.rows li{padding:7px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink-2)}
-.rows li:last-child{border-bottom:0}
-.rows b{display:block;color:var(--ink);font-weight:600}
-.rows .when{float:right;color:var(--muted);font-size:13.5px;margin-left:12px}
-
-/* contato */
-.contact{margin-top:96px;padding:40px 0 84px;border-top:1px solid var(--line);display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px}
-.contact h2{margin:0;font-size:24px;letter-spacing:-.015em}
-.contact p{margin:0 0 16px;color:var(--ink-2)}
-.cline{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;font-size:16.5px}
-.mail{font-weight:600;color:var(--ink);user-select:all}
-.copy{border:1px solid var(--line);background:var(--surface);border-radius:3px;padding:4px 10px;cursor:pointer;font:500 13px "Public Sans",sans-serif;color:var(--ink-2)}
-.contact .foot{color:var(--muted);font-size:13.5px;margin:36px 0 0}
-
-@media (max-width:980px){
-  .grid{grid-template-columns:1fr 1fr}
-  .grid .card:first-child{grid-column:1/-1}
-  .study,.about,.contact{grid-template-columns:1fr;gap:18px}
-  .study .meta{position:static}
-}
-@media (max-width:640px){
-  body{font-size:15.5px}
-  .nav nav a{display:none}
-  .intro{grid-template-columns:1fr;padding-top:36px}
-  .intro p{font-size:16.5px}
-  .intro .where{text-align:left}
-  .grid{grid-template-columns:1fr}
-  .study,.about,.contact{margin-top:64px}
-  .cmp{grid-template-columns:110px minmax(0,1fr) 52px}
-  .figs{grid-template-columns:1fr;gap:10px}
-  .cols{grid-template-columns:1fr}
-}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card,.study .pic{transition:none}}
-</style>
+<meta property="og:description" content="Painéis em Power BI, automação de SAP, planilhas e sites. Tudo abre e funciona no navegador.">
+<meta property="og:image" content="https://oyamaguz.github.io/img/previa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2B2D30">
+<link rel="icon" href="img/icone.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="inicio.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
-<header class="nav">
-  <div class="wrap">
-    <a class="me" href="#">Gustavo Oyama</a>
-    <nav>
-      <a href="#projetos" data-t="m_proj"></a><a href="#sobre" data-t="m_sobre"></a><a href="#contato" data-t="m_contato"></a>
-      <span class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt">PT</button><button type="button" data-lang="en">EN</button></span>
-    </nav>
-  </div>
+<header class="topo" id="topo">
+  <a class="eu" href="#inicio">Gustavo Oyama</a>
+  <nav aria-label="Principal"><a href="#central">Central</a><a href="#recebimento" data-en="Dashboards">Painéis</a><a href="#automacao" data-en="Automation">Automação</a><a href="#sites" data-en="Websites">Sites</a><a href="#contato" data-en="Contact">Contato</a></nav>
+  <div class="lg" role="group" aria-label="Idioma / Language"><button type="button" data-l="pt" aria-pressed="true">PT</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
 </header>
 
-<main class="wrap">
-  <section class="intro">
-    <div>
-      <h1>Gustavo Oyama</h1>
-      <p data-t="intro"></p>
-      <p class="role" data-t="role"></p>
-    </div>
-    <div class="where"><span data-t="local"></span><a href="https://www.linkedin.com/in/gustavooyama/">LinkedIn</a></div>
-  </section>
+<main>
+<section class="palco" id="palco">
+  <div class="fixo"><canvas id="cv" aria-hidden="true"></canvas><div class="veu" id="veu"></div></div>
 
-  <section id="projetos" aria-label="Projetos">
-    <div class="grid">
-      <a class="card" href="#p-auto">
-        <img data-img="automacoes" width="1280" height="720" alt="">
-        <div class="body">
-          <span class="kind" data-t="a_kind"></span>
-          <h2 data-t="a_h"></h2>
-          <p data-t="a_card"></p>
-          <div class="fact"><span data-t="a_fact_l"></span><b>5:30 → 0:30</b></div>
-        </div>
-      </a>
-      <a class="card" href="#p-painel">
-        <img data-img="monitoramento" width="1280" height="720" alt="">
-        <div class="body">
-          <span class="kind" data-t="b_kind"></span>
-          <h2 data-t="b_h"></h2>
-          <p data-t="b_card"></p>
-          <div class="fact"><span data-t="b_fact_l"></span><b data-t="b_fact_v"></b></div>
-        </div>
-      </a>
-      <a class="card" href="#p-plano">
-        <img data-img="planejamento" width="1280" height="720" alt="">
-        <div class="body">
-          <span class="kind" data-t="c_kind"></span>
-          <h2 data-t="c_h"></h2>
-          <p data-t="c_card"></p>
-          <div class="fact"><span data-t="c_fact_l"></span><b data-t="c_fact_v"></b></div>
-        </div>
-      </a>
-    </div>
-    <p class="note" data-t="nota"></p>
-  </section>
+  <div class="cap ini" id="inicio"><div class="tx">
+    <h1>Gustavo Oyama</h1>
+    <p class="oq" data-en="Power BI dashboards, SAP automation, spreadsheets and websites.">Painéis em Power BI, automação de SAP, planilhas e sites.</p>
+    <ul class="lista">
+      <li><a href="#central" data-i="0" data-en="Operations Central">Central de Operações</a></li>
+      <li><a href="#recebimento" data-i="1" data-en="Receiving">Recebimento</a></li>
+      <li><a href="#secagem" data-i="2" data-en="Drying and shelling">Secagem e debulha</a></li>
+      <li><a href="#reservas" data-i="3" data-en="Reservations">Reservas</a></li>
+      <li><a href="#estimado" data-i="4" data-en="Estimated and bagged">Estimado e ensacado</a></li>
+      <li><a href="#classificacao" data-i="5" data-en="Grading and bagging">Classificação e ensaque</a></li>
+      <li><a href="#planejamento" data-i="6" data-en="Bagging plan">Planejamento do ensaque</a></li>
+      <li><a href="#sites" data-en="Websites">Sites</a></li>
+    </ul>
+  </div></div>
 
-  <!-- 1. automação -->
-  <section class="study" id="p-auto">
-    <div class="meta">
-      <span class="kind" data-t="a_kind"></span>
-      <h2 data-t="a_h"></h2>
-      <dl>
-        <dt data-t="dt_tools"></dt><dd>Python, Selenium, SAP GUI Scripting, win32com, openpyxl, VBA</dd>
-        <dt data-t="dt_users"></dt><dd data-t="a_users"></dd>
-      </dl>
-      <a class="btn" href="automacoes/" data-t="abrir"></a>
-    </div>
-    <div class="txt">
-      <h3 data-t="h_ctx"></h3><p data-t="a_ctx"></p>
-      <h3 data-t="h_sol"></h3><ul data-list="a_sol"></ul>
-      <h3 data-t="h_res"></h3>
-      <div class="res">
-        <div class="cmp">
-          <span data-t="r_m"></span><div class="bar"><i style="width:100%;background:var(--manual)"></i></div><b>5:30</b>
-          <span data-t="r_a"></span><div class="bar"><i style="width:9.09%;background:var(--auto)"></i></div><b>0:30</b>
-        </div>
-        <p class="cap" data-t="r_cap"></p>
-        <hr>
-        <h4 data-t="g_h"></h4>
-        <div class="legend"><span><i style="background:var(--auto)"></i><span data-t="g_l1"></span></span><span><i style="background:var(--soft)"></i><span data-t="g_l2"></span></span></div>
-        <div class="chart" id="chart" role="img"></div>
-        <div class="figs">
-          <div><b>222</b><span data-t="f1"></span></div>
-          <div><b id="f2v"></b><span data-t="f2"></span></div>
-        </div>
-      </div>
-    </div>
-  </section>
+  <article class="cap" id="central"><div class="tx"><div class="col">
+    <h2 data-en="Operations Central">Central de Operações</h2>
+    <p data-en="One app for the whole routine. It checks each ticket's PDF against the workbook, posts it, creates and updates lots in SAP and keeps a history of everything.">Um aplicativo para a rotina inteira. Confere o PDF de cada ticket com a planilha, lança, cria e atualiza lotes no SAP e guarda o histórico de tudo.</p>
+    <p class="fe" data-en="Python, SAP GUI Scripting and Excel. Here the data is fictitious and the runs are simulated.">Python, SAP GUI Scripting e Excel. Aqui os dados são fictícios e as execuções, simuladas.</p>
+    <a class="bt" href="central/" data-i="0" data-en="Open the Central">Abrir a Central</a></div></div>
+    <a class="fig" href="central/" tabindex="-1" aria-hidden="true"><img src="img/central.webp" width="1600" height="1000" alt="" loading="lazy"></a></article>
 
-  <!-- 2. painel -->
-  <section class="study" id="p-painel">
-    <div class="meta">
-      <span class="kind" data-t="b_kind"></span>
-      <h2 data-t="b_h"></h2>
-      <dl>
-        <dt data-t="dt_tools"></dt><dd>Power BI, DAX, Power Query (M)</dd>
-        <dt data-t="dt_data"></dt><dd data-t="dd_data"></dd>
-      </dl>
-      <a class="btn" href="monitoramento/" data-t="abrir"></a>
-    </div>
-    <div class="txt">
-      <a class="pic" href="monitoramento/#env"><img data-img="monitoramento2" width="1280" height="720" alt="" loading="lazy"></a>
-      <h3 data-t="h_ctx"></h3><p data-t="b_ctx"></p>
-      <h3 data-t="h_sol"></h3><ul data-list="b_sol"></ul>
-      <h3 data-t="h_demo"></h3><p data-t="b_demo"></p>
-    </div>
-  </section>
+  <article class="cap e" id="recebimento"><div class="tx"><div class="col">
+    <h2 data-en="Receiving">Recebimento</h2>
+    <p data-en="Every load of the season, from leaving the field to the end of unloading: volume, moisture, refuse, yard time and how much of the reservation has arrived.">Cada carga da safra, da saída da lavoura ao fim da descarga: volume, umidade, refugo, tempo de pátio e quanto da reserva já entrou.</p>
+    <p class="fe" data-en="Dashboard built in Power BI. This is the browser version, with fictitious data.">Painel feito em Power BI. Esta é a versão para o navegador, com dados fictícios.</p>
+    <a class="bt" href="recebimento/" data-i="1" data-en="Open the dashboard">Abrir o painel</a></div></div>
+    <a class="fig" href="recebimento/" tabindex="-1" aria-hidden="true"><img src="img/recebimento.webp" width="1600" height="1000" alt="" loading="lazy"></a></article>
 
-  <!-- 3. plano -->
-  <section class="study" id="p-plano">
-    <div class="meta">
-      <span class="kind" data-t="c_kind"></span>
-      <h2 data-t="c_h"></h2>
-      <dl>
-        <dt data-t="dt_tools"></dt><dd>Excel, Power Query (M), Python, win32com</dd>
-        <dt data-t="dt_data"></dt><dd data-t="dd_data"></dd>
-      </dl>
-      <a class="btn" href="planejamento/" data-t="abrir"></a>
-    </div>
-    <div class="txt">
-      <a class="pic" href="planejamento/"><img data-img="planejamento2" width="1280" height="720" alt="" loading="lazy"></a>
-      <h3 data-t="h_ctx"></h3><p data-t="c_ctx"></p>
-      <h3 data-t="h_sol"></h3><ul data-list="c_sol"></ul>
-      <h3 data-t="h_demo"></h3><p data-t="c_demo"></p>
-    </div>
-  </section>
+  <article class="cap" id="secagem"><div class="tx"><div class="col">
+    <h2 data-en="Drying and shelling">Secagem e debulha</h2>
+    <p data-en="Chamber by chamber: drying hours, dry rate, moisture when the air was reversed, what had to go back to dry and the volume shelled.">Câmara por câmara: horas de secagem, dry rate, umidade na inversão do ar, o que precisou voltar a secar e o volume debulhado.</p>
+    <p class="fe" data-en="Power BI, in its browser version.">Power BI, em versão para o navegador.</p>
+    <a class="bt" href="secagem/" data-i="2" data-en="Open the dashboard">Abrir o painel</a></div></div>
+    <a class="fig" href="secagem/" tabindex="-1" aria-hidden="true"><img src="img/secagem.webp" width="1600" height="1000" alt="" loading="lazy"></a></article>
 
-  <section class="about" id="sobre">
-    <h2 data-t="sobre_h"></h2>
-    <div class="txt">
-      <p data-t="s1"></p>
-      <p data-t="s2"></p>
-      <div class="cols">
-        <div><h3 data-t="h_exp"></h3><ul class="rows" data-rows="exp"></ul></div>
-        <div><h3 data-t="h_form"></h3><ul class="rows" data-rows="form"></ul></div>
-        <div><h3 data-t="h_tools"></h3><ul class="rows" data-rows="tools"></ul></div>
-        <div><h3 data-t="h_lang"></h3><ul class="rows" data-rows="langs"></ul></div>
-      </div>
-    </div>
-  </section>
+  <article class="cap e" id="reservas"><div class="tx"><div class="col">
+    <h2 data-en="Reservations">Reservas</h2>
+    <p data-en="What was contracted with each unit and what has been delivered, in tonnes at harvest and in bags at bagging.">O que foi contratado com cada unidade e o que já foi entregue, em toneladas na colheita e em sacos no ensaque.</p>
+    <p class="fe" data-en="Power BI, in its browser version.">Power BI, em versão para o navegador.</p>
+    <a class="bt" href="reservas/" data-i="3" data-en="Open the dashboard">Abrir o painel</a></div></div>
+    <a class="fig" href="reservas/" tabindex="-1" aria-hidden="true"><img src="img/reservas.webp" width="1600" height="1000" alt="" loading="lazy"></a></article>
 
-  <section class="contact" id="contato">
-    <h2 data-t="cont_h"></h2>
-    <div>
-      <p data-t="cont_p"></p>
-      <div class="cline">
-        <span class="mail">x.oyama11@gmail.com</span>
-        <button type="button" class="copy" id="copy" data-t="copiar"></button>
-        <a href="https://www.linkedin.com/in/gustavooyama/">linkedin.com/in/gustavooyama</a>
-        <a href="https://github.com/oyamaguz">github.com/oyamaguz</a>
-      </div>
-      <p class="foot" data-t="rodape"></p>
+  <article class="cap" id="estimado"><div class="tx"><div class="col">
+    <h2 data-en="Estimated and bagged">Estimado e ensacado</h2>
+    <p data-en="The estimate against what was actually bagged. It opens from the unit down to the field and shows where there was a surplus and where it fell short.">A estimativa contra o que virou saco. Abre da unidade até a lavoura e mostra onde sobrou e onde faltou.</p>
+    <p class="fe" data-en="Power BI, in its browser version.">Power BI, em versão para o navegador.</p>
+    <a class="bt" href="estimado-ensacado/" data-i="4" data-en="Open the dashboard">Abrir o painel</a></div></div>
+    <a class="fig" href="estimado-ensacado/" tabindex="-1" aria-hidden="true"><img src="img/estimado.webp" width="1600" height="1000" alt="" loading="lazy"></a></article>
+
+  <article class="cap e" id="classificacao"><div class="tx"><div class="col">
+    <h2 data-en="Grading and bagging">Classificação e ensaque</h2>
+    <p data-en="Four pages on the same season: overview, estimates, grading and bagging. Idle lots, yields out of range and gaps between the workbook and the lots show up by themselves.">Quatro páginas sobre a mesma safra: visão geral, estimativas, classificação e ensaque. Lote parado, rendimento fora da faixa e diferença entre a planilha e os lotes aparecem sozinhos.</p>
+    <p class="fe" data-en="Power BI, in its browser version.">Power BI, em versão para o navegador.</p>
+    <a class="bt" href="classificacao-ensaque/" data-i="5" data-en="Open the dashboard">Abrir o painel</a></div></div>
+    <a class="fig" href="classificacao-ensaque/" tabindex="-1" aria-hidden="true"><img src="img/classificacao.webp" width="1600" height="1000" alt="" loading="lazy"></a></article>
+
+  <article class="cap" id="planejamento"><div class="tx"><div class="col">
+    <h2 data-en="Bagging plan">Planejamento do ensaque</h2>
+    <p data-en="A workbook that plans each stage: how many bags come out, in which packaging and what is missing from stock. Change a number and it recalculates.">Planilha que planeja cada etapa: quantos sacos saem, em quais embalagens e o que falta no estoque. Mude um número e ela recalcula.</p>
+    <p class="fe" data-en="Excel and Power Query. In the browser version the formulas also work.">Excel e Power Query. Na versão para o navegador as fórmulas também funcionam.</p>
+    <a class="bt" href="planejamento/" data-i="6" data-en="Open the workbook">Abrir a planilha</a></div></div>
+    <a class="fig" href="planejamento/" tabindex="-1" aria-hidden="true"><img src="img/planejamento.webp" width="1600" height="1000" alt="" loading="lazy"></a></article>
+</section>
+
+<section class="sap" id="automacao">
+  <div class="lim">
+    <div class="ab"><h2 data-en="Lot updates in SAP">Atualização de lotes no SAP</h2>
+    <p data-en="Each lot goes through four steps in SAP. By hand it took 5 min 30 s per lot. With the automation it takes 30 s.">Cada lote passa por quatro passos no SAP. À mão eram 5 min 30 s por lote. Com a automação são 30 s.</p></div>
+    <div class="rel" id="rel" aria-hidden="true">00:00</div>
+    <div class="duas" aria-hidden="true">
+      <div class="pn"><div class="pc"><h3 data-en="By hand">À mão</h3><span><b id="n1">0</b> <i data-en="lots done">lotes prontos</i></span></div><ol id="l1"></ol></div>
+      <div class="pn"><div class="pc"><h3 data-en="With the automation">Com a automação</h3><span><b id="n2">0</b> <i data-en="lots done">lotes prontos</i></span></div><ol id="l2"></ol></div>
     </div>
-  </section>
+    <div class="uso">
+      <div class="ut"><p class="gr"><b>222</b> <span data-en="lots updated in 12 runs, in September and October 2026">lotes atualizados em 12 rodadas, em setembro e outubro de 2026</span></p>
+      <p class="gr"><b data-en="18.5 h">18,5 h</b> <span data-en="of typing that no longer had to be done">de digitação que deixaram de ser feitas</span></p>
+      <p class="fe" data-en="Average time per lot measured in operation. Preparing the workbook takes the same time either way.">Tempo médio por lote medido em operação. O preparo da planilha é igual nos dois casos.</p></div>
+      <div class="rod"><h3 data-en="Lots per run">Lotes por rodada</h3><div class="bs" id="bs"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sites" id="sites">
+  <div class="lim"><h2>Sites</h2><p data-en="Dunn is the brand for this work. The other four are model projects: the brands are fictitious, the websites are finished and work.">A Dunn é a marca desse trabalho. Os outros quatro são projetos modelo: as marcas são fictícias, os sites estão prontos e funcionam.</p></div>
+  <article class="st" data-n="dunn"><div class="jan"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/site-dunn-m.webp"><img src="img/site-dunn-d.webp" alt="Página inicial da Dunn" loading="lazy" width="1680" height="1050"></picture>
+    <div class="ficha"><h3>Dunn</h3><p data-en="Website, online store and system for businesses.">Site, loja e sistema para negócios.</p><a class="bt" href="https://dunn.com.br/" target="_blank" rel="noopener" data-en="See the website">Ver o site</a></div></div></article>
+  <article class="st" data-n="brasa"><div class="jan"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/site-brasa-m.webp"><img src="img/site-brasa-d.webp" alt="Página inicial da BRASA" loading="lazy" width="1680" height="2468"></picture>
+    <div class="ficha"><h3>BRASA</h3><p data-en="Burger place: menu, cart and order. Fictitious brand.">Hamburgueria: cardápio, sacola e pedido. Marca fictícia.</p><a class="bt" href="https://brasa-burger-oyama.pages.dev/" target="_blank" rel="noopener" data-en="See the website">Ver o site</a></div></div></article>
+  <article class="st" data-n="alvora"><div class="jan"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/site-alvora-m.webp"><img src="img/site-alvora-d.webp" alt="Página inicial da ALVORA" loading="lazy" width="1680" height="2468"></picture>
+    <div class="ficha"><h3>ALVORA</h3><p data-en="Jewellery store with reservation, Pix payment and an owner's panel. Fictitious brand.">Loja de semijoias com reserva da peça, Pix e painel da dona. Marca fictícia.</p><a class="bt" href="https://alvora-loja-oyama.pages.dev/" target="_blank" rel="noopener" data-en="See the website">Ver o site</a></div></div></article>
+  <article class="st" data-n="argila"><div class="jan"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/site-argila-m.webp"><img src="img/site-argila-d.webp" alt="Página inicial da ARGILA" loading="lazy" width="1680" height="2468"></picture>
+    <div class="ficha"><h3>ARGILA</h3><p data-en="Fashion store with collection, lookbook and cart. Fictitious brand.">Loja de moda com coleção, lookbook e sacola. Marca fictícia.</p><a class="bt" href="https://argila-loja-oyama.pages.dev/" target="_blank" rel="noopener" data-en="See the website">Ver o site</a></div></div></article>
+  <article class="st" data-n="luma"><div class="jan"><picture><source media="(max-aspect-ratio:1/1)" srcset="img/site-luma-m.webp"><img src="img/site-luma-d.webp" alt="Página inicial da LUMA" loading="lazy" width="1680" height="2468"></picture>
+    <div class="ficha"><h3>LUMA</h3><p data-en="Aesthetics clinic with procedures, quick test and booking. Fictitious brand.">Clínica de estética com procedimentos, teste rápido e agendamento. Marca fictícia.</p><a class="bt" href="https://luma-estetica-oyama.pages.dev/" target="_blank" rel="noopener" data-en="See the website">Ver o site</a></div></div></article>
+</section>
+
+<section class="fim" id="contato">
+  <div class="lim">
+    <div class="ct"><h2 data-en="Contact">Contato</h2>
+      <p class="em"><a href="mailto:x.oyama11@gmail.com">x.oyama11@gmail.com</a><button type="button" id="copia" data-en="Copy">Copiar</button></p>
+      <p class="ln"><a href="https://www.linkedin.com/in/gustavooyama/" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/oyamaguz" target="_blank" rel="noopener">GitHub</a><a href="https://dunn.com.br/" target="_blank" rel="noopener">dunn.com.br</a></p></div>
+    <div class="sb">
+      <div class="q"><h3 data-en="About">Sobre</h3><p data-en="Process planning analyst focused on data and BI in an agribusiness operation with outsourced units, and its Power BI point person. Based in Itumbiara, Goiás, Brazil.">Analista de planejamento de processos, com foco em dados e BI, numa operação do agronegócio com unidades terceirizadas, e ponto focal de Power BI dela. Em Itumbiara, Goiás.</p>
+        <p data-en="Before that, administrative work with production, inventory and invoicing postings in SAP.">Antes, na área administrativa, com lançamentos de produção, estoque e faturamento no SAP.</p></div>
+      <div class="q"><h3 data-en="Tools">Ferramentas</h3><ul><li data-en="Power BI, DAX and Power Query">Power BI, DAX e Power Query</li><li data-en="Excel and VBA">Excel e VBA</li><li>Python: Selenium, openpyxl, win32com</li><li data-en="SAP with SAP GUI Scripting">SAP com SAP GUI Scripting</li><li data-en="HTML, CSS and JavaScript">HTML, CSS e JavaScript</li></ul></div>
+      <div class="q"><h3 data-en="Education and languages">Formação e idiomas</h3><ul><li data-en="Technologist degree in Data Science, UNINTER, expected 2028">Tecnologia em Ciência de Dados, UNINTER, previsão 2028</li><li data-en="Databricks and SQL courses">Cursos de Databricks e de SQL</li><li data-en="Native Portuguese, English at reading and conversation level, basic Spanish">Português nativo, inglês para leitura e conversa, espanhol básico</li></ul></div>
+    </div>
+  </div>
+</section>
 </main>
-
-<script>
-/* rodadas reais da automação: só data e quantidade de lotes */
-const RODADAS=[["2026-09-03",20],["2026-09-10",14],["2026-09-15",15],["2026-09-16",20],["2026-09-28",22],["2026-09-29",6],["2026-10-02",9],["2026-10-06",18],["2026-10-08",25],["2026-10-14",22],["2026-10-21",7],["2026-10-22",44]];
-const MIN_POR_LOTE=5;
-
-const TXT={
-pt:{
-  m_proj:"Projetos",m_sobre:"Sobre",m_contato:"Contato",
-  intro:"Análise de dados e BI para operações de produção: painéis em Power BI, planilhas de planejamento e automação de lançamentos em ERP.",
-  role:"Analista de planejamento de processos, dados e BI. Tecnologia em Ciência de Dados em andamento.",
-  local:"Itumbiara, Goiás, Brasil",
-  nota:"Os dois projetos de BI são autônomos, construídos sobre a DemoFoods, uma empresa fictícia. A central de automações está em uso; a demonstração dela também usa dados fictícios.",
-  a_kind:"Aplicativo desktop em Python",a_h:"Central de automações",
-  a_card:"Reúne 16 rotinas de lançamento no ERP num só aplicativo e conduz a execução passo a passo.",
-  a_fact_l:"Execução por lote",
-  b_h:"Processamento e envase",
-  b_card:"Consolida os dados de três fábricas e aponta sozinho o que não fecha.",
-  b_fact_l:"Regras de conferência",b_fact_v:"mais de 10",
-  b_kind:"Projeto autônomo em Power BI",c_kind:"Projeto autônomo em Excel e Python",c_h:"Plano de etapas",
-  c_card:"Mostra o que cada etapa de produção vai entregar e confere embalagens e insumos contra o estoque.",
-  c_fact_l:"Itens conferidos por etapa",c_fact_v:"16",
-  dt_tools:"Ferramentas",dt_users:"Quem usa",dt_data:"Dados",dd_data:"Fictícios, gerados por um script em Python",
-  abrir:"Abrir demonstração",
-  h_ctx:"Contexto",h_sol:"Solução",h_res:"Resultado",h_demo:"Na demonstração",
-  a_users:"Analistas",
-  a_ctx:"Dezesseis rotinas de lançamento no ERP e num sistema web, cada uma num script ou macro diferente. Para rodar, era preciso saber onde estava cada rotina e em que ordem executar. Na cadeia de atualização de lotes, com quatro passos, cada lote levava em média 5 minutos e meio.",
-  a_sol:["Um aplicativo que agrupa as rotinas por processo e roda tudo a partir de uma planilha de controle.","Antes de executar, confere se os arquivos necessários estão no lugar.","Indica o próximo passo da sequência e mostra o andamento num log, lote a lote.","Cada passo grava no ERP só o que ainda está vazio, o que evita lançar o mesmo lote duas vezes."],
-  r_m:"À mão",r_a:"Com o aplicativo",r_cap:"Tempo médio de execução por lote na cadeia de quatro passos, medido em operação. O preparo da planilha é o mesmo nos dois casos.",
-  g_h:"Horas de execução economizadas, setembro e outubro de 2026",g_l1:"Acumulado",g_l2:"Lotes por rodada",
-  f1:"lotes processados sem digitação em 7 semanas",f2:"de execução economizadas no período",
-  b_ctx:"A DemoFoods processa e envasa em três fábricas, e cada uma reporta numa planilha própria. O projeto junta essas fontes num único modelo e encontra sozinho o que não fecha, antes que um erro chegue ao fechamento do período.",
-  b_sol:["Power Query consolida as planilhas das fábricas num único modelo.","A previsão de cada lote de matéria-prima é conferida contra o processado e o envasado, com os lotes de mistura divididos pela proporção de cada origem.","Um motor de alertas em M aplica mais de dez regras: rendimento fora da tolerância, status que contradiz o envase, consumo de embalagem acima do previsto, datas faltando."],
-  b_demo:"A versão web do painel, com as cinco páginas, os filtros por fábrica, produto, categoria e período e a lista de alertas.",
-  c_ctx:"Na DemoFoods, planejar cada etapa de produção exige cruzar a demanda por canal, o potencial dos lotes e o estoque de embalagens e insumos. O projeto reúne esse cálculo num só lugar e mostra o que falta antes de a etapa começar.",
-  c_sol:["Uma planilha que faz o cálculo completo da etapa com Power Query e fórmulas.","Regra de produção \"industrial primeiro\": cada etapa completa a demanda industrial em aberto e o restante vai para varejo.","Um script em Python abre a planilha, percorre todas as combinações de fábrica e etapa e gera o painel numa página só. Ele localiza as seções pelo título, então mudanças de layout não quebram a leitura."],
-  c_demo:"A sequência de etapas de cada fábrica e, para cada etapa, demanda, distribuição por embalagem, cobertura de embalagens e insumos contra o estoque e os lotes envolvidos.",
-  sobre_h:"Sobre",
-  s1:"Analista de planejamento de processos, com foco em dados e BI, numa operação de produção do agronegócio com unidades terceirizadas. Ponto focal de Power BI da operação.",
-  s2:"Antes, na área administrativa, cuidava de lançamentos e conciliações de produção, estoque e faturamento no sistema. Power BI, Python e automação vieram depois, aprendidos para resolver problemas desse dia a dia.",
-  h_exp:"Experiência",h_form:"Formação",h_tools:"Ferramentas",h_lang:"Idiomas",
-  exp:[["Analista de planejamento de processos, dados e BI","2025 até hoje"],["Assistente administrativo, produção e faturamento","2024 a 2025"]],
-  form:[["Tecnologia em Ciência de Dados, UNINTER","previsão 2028"],["Microsoft Power BI Professional",""],["Engenharia de Dados com Python",""],["Fundamentos de SQL",""]],
-  tools:[["Power BI, DAX e Power Query",""],["Excel e VBA",""],["Python: Selenium, openpyxl, win32com",""],["Automação de ERP com SAP GUI Scripting",""]],
-  langs:[["Português","nativo"],["Inglês","leitura avançada, conversação intermediária"],["Espanhol","básico"]],
-  cont_h:"Contato",cont_p:"Para vagas em dados, BI e análise de negócios, presenciais ou remotas.",
-  copiar:"Copiar e-mail",copiado:"Copiado",
-  rodape:"O código deste site e o gerador dos dados fictícios estão em github.com/oyamaguz/oyamaguz.github.io.",
-},
-en:{
-  m_proj:"Work",m_sobre:"About",m_contato:"Contact",
-  intro:"Data analysis and BI for production operations: Power BI dashboards, planning workbooks and automated ERP postings.",
-  role:"Process planning analyst, data and BI. Data Science degree in progress.",
-  local:"Itumbiara, Goiás, Brazil",
-  nota:"The two BI projects are independent, built around DemoFoods, a made-up company. The automation hub is in use; its demo also runs on made-up data.",
-  a_kind:"Python desktop app",a_h:"Automation hub",
-  a_card:"Brings 16 ERP posting routines into one app and walks through each run step by step.",
-  a_fact_l:"Run time per lot",
-  b_h:"Processing and packing",
-  b_card:"Combines data from three plants and flags on its own what doesn't add up.",
-  b_fact_l:"Data checks",b_fact_v:"more than 10",
-  b_kind:"Independent project in Power BI",c_kind:"Independent project in Excel and Python",c_h:"Stage plan",
-  c_card:"Shows what each production stage will deliver and checks packaging and materials against stock.",
-  c_fact_l:"Items checked per stage",c_fact_v:"16",
-  dt_tools:"Tools",dt_users:"Used by",dt_data:"Data",dd_data:"Made up, generated by a Python script",
-  abrir:"Open demo",
-  h_ctx:"Context",h_sol:"Solution",h_res:"Result",h_demo:"In the demo",
-  a_users:"Analysts",
-  a_ctx:"Sixteen posting routines for an ERP and a web system, each in its own script or macro. Running them meant knowing where each routine lived and in what order to run it. In the four-step lot update chain, each lot took five and a half minutes on average.",
-  a_sol:["An app that groups the routines by process and runs everything from a control workbook.","Before running, it checks that the required files are in place.","It points to the next step in the sequence and shows progress in a log, lot by lot.","Each step writes to the ERP only what is still empty, so the same lot is never posted twice."],
-  r_m:"By hand",r_a:"With the app",r_cap:"Average run time per lot across the four-step chain, measured in operation. Workbook preparation is the same either way.",
-  g_h:"Run time saved, September and October 2026",g_l1:"Cumulative",g_l2:"Lots per run",
-  f1:"lots processed with no typing in 7 weeks",f2:"of run time saved over the period",
-  b_ctx:"DemoFoods processes and packs in three plants, and each one reports in its own workbook. The project brings those sources into one model and finds on its own what doesn't add up, before an error reaches period close.",
-  b_sol:["Power Query combines the plants' workbooks into a single model.","Each raw material lot's forecast is checked against what was processed and packed, with blended lots split by each source's share.","An alert engine in M applies more than ten rules: yield off tolerance, status that contradicts packing, packaging use above plan, missing dates."],
-  b_demo:"The web version of the dashboard, with its five pages, the plant, product, grade and period filters, and the alert list.",
-  c_ctx:"At DemoFoods, planning each production stage means cross-checking channel demand, lot potential and packaging and material stock. The project puts that calculation in one place and shows what is missing before the stage starts.",
-  c_sol:["A workbook that runs the full stage calculation with Power Query and formulas.","\"Bulk first\" production rule: each stage fills open bulk demand and the rest goes to retail.","A Python script opens the workbook, goes through every plant and stage combination and generates the dashboard as a single page. It finds sections by their titles, so layout changes don't break it."],
-  c_demo:"Each plant's stage sequence and, for every stage, demand, packaging breakdown, packaging and material coverage against stock, and the lots involved.",
-  sobre_h:"About",
-  s1:"Process planning analyst focused on data and BI, in an agribusiness production operation with outsourced units. Power BI point person for the operation.",
-  s2:"Before that, on the administrative side, handled postings and reconciliations of production, inventory and invoicing in the system. Power BI, Python and automation came later, learned to solve problems from that daily work.",
-  h_exp:"Experience",h_form:"Education",h_tools:"Tools",h_lang:"Languages",
-  exp:[["Process planning analyst, data and BI","2025 to now"],["Administrative assistant, production and billing","2024 to 2025"]],
-  form:[["Technologist degree in Data Science, UNINTER","expected 2028"],["Microsoft Power BI Professional",""],["Data Engineering with Python",""],["SQL Fundamentals",""]],
-  tools:[["Power BI, DAX and Power Query",""],["Excel and VBA",""],["Python: Selenium, openpyxl, win32com",""],["ERP automation with SAP GUI Scripting",""]],
-  langs:[["Portuguese","native"],["English","advanced reading, intermediate speaking"],["Spanish","basic"]],
-  cont_h:"Contact",cont_p:"For data, BI and business analysis roles, on site or remote.",
-  copiar:"Copy email",copiado:"Copied",
-  rodape:"The code for this site and the generator for the made-up data live at github.com/oyamaguz/oyamaguz.github.io.",
-}};
-const ALT={pt:{monitoramento:"Painel de processamento e envase com filtros e gráficos semanais por fábrica",planejamento:"Plano de etapas com a sequência de etapas da fábrica",automacoes:"Aplicativo com o fluxo de quatro passos e o log de execução",monitoramento2:"Aba de envase com indicadores, envasado por semana e desvio de consumo de embalagem por item",planejamento2:"Cobertura de insumos de uma etapa contra o estoque, com um item em falta"},
-           en:{monitoramento:"Processing and packing dashboard with filters and weekly charts by plant",planejamento:"Stage plan showing the plant's stage sequence",automacoes:"App showing the four-step sequence and the run log",monitoramento2:"Packing tab with KPIs, weekly packed units and packaging usage deviation by item",planejamento2:"A stage's material coverage against stock, with one item short"}};
-
-const langGet=()=>{try{return localStorage.getItem("portfolio.lang")}catch(e){return null}},langSet=v=>{try{localStorage.setItem("portfolio.lang",v)}catch(e){}};
-let LANG=langGet()||((navigator.language||"").toLowerCase().startsWith("pt")?"pt":"en");
-const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
-const fmt=(x,d=0)=>new Intl.NumberFormat(LANG==="pt"?"pt-BR":"en-US",{minimumFractionDigits:d,maximumFractionDigits:d}).format(x);
-const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const LOTES=RODADAS.reduce((a,r)=>a+r[1],0),HORAS=LOTES*MIN_POR_LOTE/60;
-
-function drawChart(){
-  const el=document.getElementById("chart"),W=el.clientWidth||760,narrow=W<520;
-  const H=narrow?220:250,m={t:26,r:narrow?46:58,b:30,l:narrow?32:40},iw=W-m.l-m.r,ih=H-m.t-m.b;
-  const start=new Date("2026-09-01T00:00:00"),end=new Date("2026-10-24T00:00:00");
-  const x=d=>m.l+(new Date(d+"T00:00:00")-start)/(end-start)*iw;
-  const hmax=20,lmax=50,yh=h=>m.t+ih-h/hmax*ih,yl=l=>m.t+ih-l/lmax*ih*.5;
-  const ink=css("--ink"),mut=css("--muted"),line=css("--line"),auto=css("--auto"),soft=css("--soft");
-  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">`;
-  for(let h=0;h<=hmax;h+=5){const y=yh(h);s+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${y}" y2="${y}" stroke="${line}"/><text x="${m.l-8}" y="${y+4}" text-anchor="end" font-size="11.5" fill="${mut}">${h}h</text>`;}
-  ["2026-09-01","2026-09-15","2026-10-01","2026-10-15"].forEach(t=>{const[,mo,d]=t.split("-");s+=`<text x="${x(t)}" y="${H-8}" text-anchor="middle" font-size="11.5" fill="${mut}">${LANG==="pt"?d+"/"+mo:mo+"/"+d}</text>`;});
-  const bw=Math.max(5,Math.min(11,iw/72));
-  RODADAS.forEach(([d,l])=>{const yy=yl(l);s+=`<rect x="${x(d)-bw/2}" y="${yy}" width="${bw}" height="${m.t+ih-yy}" rx="1" fill="${soft}"><title>${d}: ${l}</title></rect>`;});
-  let acc=0;const pts=[[m.l,yh(0)]];
-  RODADAS.forEach(([d,l])=>{const xx=x(d);pts.push([xx,yh(acc)]);acc+=l*MIN_POR_LOTE/60;pts.push([xx,yh(acc)]);});
-  pts.push([m.l+iw,yh(acc)]);
-  const p=pts.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1)).join("");
-  s+=`<path d="${p} L${m.l+iw},${yh(0)} L${m.l},${yh(0)} Z" fill="${auto}" fill-opacity=".09"/><path d="${p}" fill="none" stroke="${auto}" stroke-width="2.5" stroke-linejoin="round"/>`;
-  const ey=yh(acc);s+=`<circle cx="${m.l+iw}" cy="${ey}" r="4.5" fill="${auto}"/><text x="${m.l+iw+8}" y="${ey+5}" font-size="${narrow?13.5:16}" font-weight="700" fill="${ink}">${fmt(HORAS,1)} h</text>`;
-  el.innerHTML=s+"</svg>";
-  el.setAttribute("aria-label",LANG==="pt"?`Horas economizadas sobem de 0 a ${fmt(HORAS,1)} em 12 rodadas e ${LOTES} lotes.`:`Hours saved rise from 0 to ${fmt(HORAS,1)} over 12 runs and ${LOTES} lots.`);
-}
-function apply(){
-  const T=TXT[LANG];document.documentElement.lang=LANG==="pt"?"pt-BR":"en";
-  document.querySelectorAll("[data-t]").forEach(el=>{const v=T[el.dataset.t];if(typeof v==="string")el.textContent=v;});
-  document.querySelectorAll("[data-list]").forEach(el=>el.innerHTML=T[el.dataset.list].map(x=>`<li>${esc(x)}</li>`).join(""));
-  document.querySelectorAll("[data-rows]").forEach(el=>el.innerHTML=T[el.dataset.rows].map(([a,b])=>`<li>${b?`<span class="when">${esc(b)}</span>`:""}<b>${esc(a)}</b></li>`).join(""));
-  document.querySelectorAll("[data-img]").forEach(im=>{im.src=`img/${im.dataset.img}_${LANG}.webp`;im.alt=ALT[LANG][im.dataset.img];});
-  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===LANG));
-  document.getElementById("f2v").textContent=fmt(HORAS,1)+" h";
-  document.querySelector('#projetos').setAttribute("aria-label",T.m_proj);
-  drawChart();
-}
-document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{LANG=b.dataset.lang;langSet(LANG);apply();});
-document.getElementById("copy").onclick=async e=>{const b=e.currentTarget;
-  try{await navigator.clipboard.writeText("x.oyama11@gmail.com");b.textContent=TXT[LANG].copiado;}
-  catch(_){const r=document.createRange();r.selectNodeContents(document.querySelector(".mail"));const s=getSelection();s.removeAllRanges();s.addRange(r);}
-  setTimeout(()=>b.textContent=TXT[LANG].copiar,1800);};
-let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(drawChart,150);});
-try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",drawChart);}catch(e){}
-apply();
-</script>
+<script src="palco.js"></script>
+<script src="inicio.js"></script>
 </body>
 </html>

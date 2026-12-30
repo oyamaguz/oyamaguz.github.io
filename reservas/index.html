@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reservas | Gustavo Oyama</title>
+<meta name="description" content="Painel de reservas: contratado contra realizado em toneladas e em sacos, com a meta de cada unidade. Dados fictícios.">
+<meta property="og:title" content="Reservas | Gustavo Oyama">
+<meta property="og:description" content="Contratado contra realizado, em toneladas e em sacos. Painel para usar no navegador, com dados fictícios.">
+<meta property="og:image" content="https://oyamaguz.github.io/img/og-reservas.jpg">
+<meta property="og:url" content="https://oyamaguz.github.io/reservas/">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../bi/bi.css">
+<style>
+.pag{display:grid;gap:12px;padding:12px 22px 16px;grid-template-columns:minmax(0,3fr) minmax(0,1.1fr)}
+.fase{grid-column:1/-1;display:flex;align-items:baseline;gap:12px;margin-top:2px}.fase h2{font-size:17px;font-weight:650;font-stretch:106%}.fase p{font-size:13px;color:var(--tinta2)}
+.pe{padding:0 14px 13px;text-align:center;font-size:13px;color:var(--tinta2)}.pe b{color:var(--tinta);font-weight:650}
+@media (min-width:1000px) and (min-height:620px){body{height:100dvh;display:flex;flex-direction:column}.pag{flex:1;min-height:0;grid-template-rows:auto minmax(0,1fr) auto minmax(0,1fr)}}
+@media (max-width:999px),(max-height:619px){.pag{grid-template-columns:minmax(0,1fr)}.g{height:280px;flex:none}}
+@media (max-width:760px){.pag{padding:10px 16px 16px}.g{height:250px}}
+</style>
+</head>
+<body>
+<div class="filtros" id="filtros"></div>
+<main class="pag" id="pag"></main>
+<script src="../bi/dados.js"></script>
+<script src="../bi/bi.js"></script>
+<script>
+"use strict";
+const META = .95, S1 = [{k: "c", nome: T("Contratado", "Contracted"), cor: COR.grafite}, {k: "r", nome: T("Realizado", "Delivered"), cor: COR.verde}], S2 = [{k: "c", nome: T("Contratado", "Contracted"), cor: COR.grafite}, {k: "p", nome: T("Estimado", "Estimated"), cor: COR.verdeC}, {k: "r", nome: T("Ensacado", "Bagged"), cor: COR.verde}];
+moldura({titulo: T("Reservas", "Reservations"), sub: T("O que foi contratado com cada unidade e o que já foi entregue", "What was contracted with each unit and what has been delivered")});
+$("pag").innerHTML = `<div class="fase"><h2>${T("Fase I", "Phase I")}</h2><p>${T("recebimento da lavoura, em toneladas", "field receiving, in tonnes")}</p></div>
+<section class="c"><div class="tt"><h2>${T("Contratado e realizado", "Contracted and delivered")}</h2><p>t</p></div><div class="g" id="f1"></div><div class="leg" id="l1"></div></section><section class="c"><div class="tt"><h2>${T("Total entregue", "Total delivered")}</h2><p>t</p></div><div class="g" id="m1"></div><div class="pe" id="p1"></div></section>
+<div class="fase"><h2>${T("Fase II", "Phase II")}</h2><p>${T("classificação e ensaque, em sacos", "grading and bagging, in bags")}</p></div>
+<section class="c"><div class="tt"><h2>${T("Contratado, estimado e ensacado", "Contracted, estimated and bagged")}</h2><p>${T("sacos", "bags")}</p></div><div class="g" id="f2"></div><div class="leg" id="l2"></div></section><section class="c"><div class="tt"><h2>${T("Total entregue", "Total delivered")}</h2><p>${T("sacos", "bags")}</p></div><div class="g" id="m2"></div><div class="pe" id="p2"></div></section>`;
+const mt = {nome: T(`meta, ${META * 100}% do contratado`, `target, ${META * 100}% of contracted`), cor: "#C63B3B"}; $("l1").innerHTML = legenda(S1) + `<span><i style="background:#C63B3B;height:2px;width:15px"></i>${mt.nome}</span>`; $("l2").innerHTML = legenda(S2) + `<span><i style="background:#C63B3B;height:2px;width:15px"></i>${mt.nome}</span>`;
+barraFiltros([{k: "op", rot: T("Operação", "Operation"), vals: BASE.OPS}, {k: "sem", rot: T("Semana (Fase I)", "Week (Phase I)"), fmt: dt, vals: BASE.semanasR}], BASE.cargas);
+comeca(() => {
+  const sm = s => !SEL.sem.size || SEL.sem.has(s), base = BASE.OPS.map(op => { const r = BASE.reservas.find(x => x.op === op); return {op, c: soma(r.porSem.filter(p => sm(p.sem)), p => p.ton), r: soma(BASE.cargas.filter(c => c.op === op && sm(c.sem)), c => c.peso), c2: r.sacos, p2: soma(BASE.lavouras.filter(l => l.op === op), l => l.est), r2: soma(BASE.pa.filter(p => p.op === op), p => p.sacos)}; });
+  const ok = b => !SEL.op.size || SEL.op.has(b.op), xs = base.filter(ok), cat = (b, S, v, un) => ({k: b.op, rot: nome(b.op), v, marca: v.c * META, ap: apaga("op", b.op), ir: m => alterna("op", b.op, m), tip: tt(nome(b.op), S.map(s => tl(s.cor, s.nome, nf(v[s.k]) + " " + un)), [T("Entregue do contratado", "Delivered of contracted"), pct(v.r / v.c, 1)], `${T("Meta", "Target")}: ${nf(v.c * META)} ${un}`)});
+  const sc = T("sacos", "bags"), pc = (c, s) => s.k === "r" && c.v.c ? pct(c.v.r / c.v.c) : ""; colunas($("f1"), {series: S1, eixo: false, larg: 96, enche: .7, mT: 34, pc, cats: base.map(b => cat(b, S1, {c: b.c, r: b.r}, "t"))}); colunas($("f2"), {series: S2, eixo: false, larg: 78, enche: .74, mT: 34, pc, cats: base.map(b => cat(b, S2, {c: b.c2, p: b.p2, r: b.r2}, sc))});
+  [["m1", "p1", "c", "r", "t"], ["m2", "p2", "c2", "r2", sc]].forEach(([m, p, c, r, un]) => { const C = soma(xs, b => b[c]), R = soma(xs, b => b[r]); medidor($(m), {v: R, max: C, f: v => nf(v), cor: COR.verde, marca: C * META, folga: 68, tip: tt(T("Total entregue", "Total delivered"), [tl(COR.verde, T("Entregue", "Delivered"), nf(R) + " " + un), tl(COR.grafite, T("Contratado", "Contracted"), nf(C) + " " + un)], ["%", pct(R / C, 1)])}); $(p).innerHTML = `<b>${pct(R / C, 1)}</b> ${T("do contratado", "of contracted")}, ${R >= C ? T("acima em", "over by") : T("faltam", "remaining")} <b>${nf(Math.abs(R - C))}</b> ${un}`; });
+});
+</script>
+</body>
+</html>

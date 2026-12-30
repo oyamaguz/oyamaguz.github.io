@@ -3,424 +3,105 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Plano de etapas | DemoFoods</title>
-<meta name="description" content="Plano de etapas por fábrica: demanda, embalagens e insumos de cada etapa, com dados fictícios.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
+<title>Planejamento do ensaque | Gustavo Oyama</title>
+<meta name="description" content="Planilha de planejamento do ensaque: potencial por peneira, distribuição por embalagem e insumos contra o estoque. Funciona no navegador, com fórmulas de verdade e dados fictícios.">
+<meta property="og:title" content="Planejamento do ensaque | Gustavo Oyama">
+<meta property="og:description" content="Mude um número e a planilha recalcula sacos, embalagens e o que falta no estoque. Dados fictícios.">
+<meta property="og:image" content="https://oyamaguz.github.io/img/og-planejamento.jpg">
+<meta property="og:url" content="https://oyamaguz.github.io/planejamento/">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../bi/bi.css">
 <style>
-:root{
-  --bg:#F3F4F5; --surface:#FFFFFF; --sunk:#ECEEF0; --ink:#1E2227; --ink-2:#434A53; --muted:#69727D; --line:#D9DDE1;
-  --accent:#2F6690;
-  --var:#2F6690; --ind:#B7792B; --before:#B9C2CB;
-  --short:#B3261E; --short-soft:#F7E3E1; --ok:#3F7A3A; --ok-soft:#E3EFE1; --warn:#A86A00; --warn-soft:#F6ECD9;
-  --s-done:#2B4C66; --s-run:#8DB4D3; --s-new:#B3B8BE;
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#15181B; --surface:#1D2125; --sunk:#252A2F; --ink:#E6E9EC; --ink-2:#C2C8CE; --muted:#929BA5; --line:#30363C;
-  --accent:#7FAED3;
-  --var:#6E9FC9; --ind:#D49A4E; --before:#4A535C;
-  --short:#EF8A80; --short-soft:#3A2321; --ok:#8CC285; --ok-soft:#1F3320; --warn:#E3B04F; --warn-soft:#352C1C;
-  --s-done:#7FAED3; --s-run:#3E6584; --s-new:#59606A;
-  color-scheme:dark;
-}}
-:root[data-theme="dark"]{
-  --bg:#15181B; --surface:#1D2125; --sunk:#252A2F; --ink:#E6E9EC; --ink-2:#C2C8CE; --muted:#929BA5; --line:#30363C;
-  --accent:#7FAED3;
-  --var:#6E9FC9; --ind:#D49A4E; --before:#4A535C;
-  --short:#EF8A80; --short-soft:#3A2321; --ok:#8CC285; --ok-soft:#1F3320; --warn:#E3B04F; --warn-soft:#352C1C;
-  --s-done:#7FAED3; --s-run:#3E6584; --s-new:#59606A;
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.45 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
-.n,td.r,th.r{font-variant-numeric:tabular-nums}
-a{color:var(--accent)}
-button,select,input{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-
-.demo{background:var(--ink);color:var(--bg);font-size:13px}
-.demo .wrap{display:flex;gap:8px 20px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
-.demo a{color:inherit}
-.demo .acts{display:flex;gap:16px;align-items:center}
-.lang{display:inline-flex;border:1px solid color-mix(in srgb,var(--bg) 40%,transparent);border-radius:3px;overflow:hidden}
-.lang button{background:none;border:0;color:inherit;padding:2px 8px;cursor:pointer;font-size:12px;font-weight:600}
-.lang button[aria-pressed="true"]{background:var(--bg);color:var(--ink)}
-
-.top{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:flex-end;justify-content:space-between;padding:22px 0 16px}
-.top h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em}
-.top p{margin:2px 0 0;color:var(--muted);max-width:70ch}
-.stamp{color:var(--muted);font-size:13px}
-
-/* fábrica + sequência de etapas */
-.plant{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:10px}
-.seg-ctl{display:inline-flex;border:1px solid var(--line);border-radius:3px;background:var(--surface);overflow:hidden}
-.seg-ctl button{border:0;background:none;padding:6px 14px;cursor:pointer;color:var(--ink-2);font-weight:600;border-left:1px solid var(--line)}
-.seg-ctl button:first-child{border-left:0}
-.seg-ctl button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
-.plant .sum{color:var(--muted);font-size:13px}
-.seq{display:flex;gap:0;overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:3px;scrollbar-width:thin}
-.st{flex:0 0 auto;min-width:92px;padding:9px 12px 10px;border:0;border-left:1px solid var(--line);background:none;text-align:left;cursor:pointer;position:relative}
-.st:first-child{border-left:0}
-.st::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--c)}
-.st b{display:block;font-size:15px;font-weight:700}
-.st span{display:block;font-size:12px;color:var(--muted);white-space:nowrap}
-.st .fl{color:var(--short);font-weight:600}
-.st:hover{background:var(--sunk)}
-.st[aria-current="true"]{background:var(--sunk);box-shadow:inset 0 -2px 0 var(--ink)}
-.keys{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--ink-2);margin:8px 0 18px}
-.keys i{display:inline-block;width:12px;height:3px;margin-right:6px;vertical-align:3px}
-
-/* etapa */
-.stage{background:var(--surface);border:1px solid var(--line);border-radius:3px;margin-bottom:48px}
-.stage-head{padding:20px 24px 4px;display:grid;grid-template-columns:1fr auto;gap:10px 28px;align-items:end}
-.stage-head h2{margin:0;font-size:22px;font-weight:700}
-.stage-head h2 span{color:var(--muted);font-weight:500}
-.status{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:2px;margin-left:10px;vertical-align:4px;background:var(--sunk);color:var(--ink-2)}
-.facts{display:flex;gap:26px;flex-wrap:wrap;margin:0}
-.facts dt{color:var(--muted);font-size:12px}
-.facts dd{margin:0;font-size:16px;font-weight:600}
-.alert{grid-column:1/-1;margin:6px 0 0;padding:8px 12px;border-left:3px solid var(--warn);background:var(--warn-soft);color:var(--ink);font-size:13.5px}
-.tabs{display:flex;gap:2px;padding:14px 20px 0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
-.tab{border:0;background:none;padding:9px 10px 10px;cursor:pointer;color:var(--muted);font-weight:600;white-space:nowrap;border-bottom:2px solid transparent}
-.tab:hover{color:var(--ink)}
-.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
-.badge{display:inline-block;min-width:18px;margin-left:6px;padding:0 5px;border-radius:2px;font-size:11px;line-height:17px;text-align:center;background:var(--sunk);color:var(--muted)}
-.badge.bad{background:var(--short);color:#fff}
-.pane{padding:20px 24px 26px}
-.lead{margin:0 0 18px;color:var(--ink-2);max-width:72ch}
-.empty{padding:16px;border:1px dashed var(--line);border-radius:3px;color:var(--muted)}
-.note{margin:14px 0 0;color:var(--muted);font-size:12.5px;max-width:80ch}
-
-/* demanda */
-.demand{display:grid;gap:26px}
-.dline{display:grid;grid-template-columns:140px 1fr;gap:18px;align-items:start}
-.dname{font-weight:600}
-.dname small{display:block;color:var(--muted);font-weight:400;font-size:12.5px}
-.track{height:26px;border-radius:2px;background:var(--sunk);display:flex;overflow:hidden}
-.track i{display:block;height:100%}
-.track .before{background:var(--before)}
-.track .now{background:var(--c)}
-.track .gap{background:repeating-linear-gradient(-45deg,var(--short-soft) 0 5px,color-mix(in srgb,var(--short) 35%,transparent) 5px 8px)}
-.dnums{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:9px;font-size:12.5px;color:var(--muted)}
-.dnums b{display:block;font-size:18px;font-weight:600;color:var(--ink)}
-.dnums .k{display:inline-block;width:9px;height:9px;margin-right:6px;vertical-align:0}
-.dnums .short b{color:var(--short)}
-.verdict{margin-top:8px;font-size:13.5px}
-.verdict.bad{color:var(--short)} .verdict.good{color:var(--ok)} .verdict.none{color:var(--muted)}
-
-/* distribuição */
-.split{display:grid;grid-template-columns:1fr 1fr;gap:36px}
-.group h3{margin:0;font-size:14px;font-weight:600}
-.group .tot{color:var(--muted);font-size:12.5px;margin:2px 0 10px}
-.brow{display:grid;grid-template-columns:130px 1fr 96px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.brow:first-of-type{border-top:0}
-.mini{height:8px;border-radius:1px;background:var(--sunk);overflow:hidden}
-.mini i{display:block;height:100%;background:var(--c)}
-.brow .val{text-align:right;font-weight:600}
-.brow .val small{display:block;color:var(--muted);font-weight:400;font-size:12px}
-
-/* tabelas */
-.tools{display:flex;justify-content:flex-end;margin-bottom:8px}
-.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--ink-2);user-select:none}
-.switch input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
-.tw{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
-td.r,th.r{text-align:right;white-space:nowrap}
-th:first-child,td:first-child{padding-left:0}
-td.name small{display:block;color:var(--muted);font-size:12px}
-tr.sub td{padding-top:18px;font-size:12.5px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line)}
-.neg{color:var(--short);font-weight:600}
-.meter{display:inline-flex;align-items:center;gap:8px}
-.meter .mini{width:96px}
-.meter .mini i{background:var(--ok)}
-.meter.low .mini i{background:var(--short)}
-.meter span{font-size:12px;color:var(--muted);width:46px;text-align:right}
-.pill{display:inline-block;padding:1px 8px;border-radius:2px;font-size:12px;font-weight:600;white-space:nowrap}
-.pill.FALTA{background:var(--short-soft);color:var(--short)}
-.pill.OK{background:var(--ok-soft);color:var(--ok)}
-.pill.NA{background:var(--sunk);color:var(--muted)}
-.pill.W{background:var(--warn-soft);color:var(--warn)}
-.code{white-space:nowrap}
-
-@media (max-width:760px){
-  .wrap{padding-left:16px;padding-right:16px}
-  .top h1{font-size:21px}
-  .stage-head{grid-template-columns:1fr;padding:18px 16px 4px}
-  .pane{padding:18px 16px 22px}
-  .tabs{padding:10px 8px 0}
-  .dline{grid-template-columns:1fr;gap:8px}
-  .split{grid-template-columns:1fr;gap:24px}
-  .meter .mini{width:56px}
-}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+body{min-height:100dvh;display:flex;flex-direction:column}
+.folha{flex:1;min-height:0;margin:12px 22px 16px;background:#fff;border:1px solid var(--fio);border-radius:5px;display:flex;flex-direction:column;overflow:hidden}
+.barra{display:flex;align-items:stretch;border-bottom:1px solid #D5D5D1;height:36px;flex:none}
+.barra .ref{width:74px;display:grid;place-items:center;border-right:1px solid #D5D5D1;font-weight:600;font-size:13px}
+.barra .fx{width:40px;display:grid;place-items:center;color:var(--tinta3);font-style:italic;border-right:1px solid #ECECEA}
+.barra input{flex:1;min-width:0;border:0;padding:0 12px;outline-offset:-2px;font-size:14px}
+.grade{flex:1;min-height:0;overflow:auto;outline:none;overscroll-behavior:auto}
+.grade table{width:max-content;min-width:100%;font-size:13.5px;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.grade th{background:#F0F0EE;color:var(--tinta2);font-weight:500;font-size:12px;border-right:1px solid #DADAD6;border-bottom:1px solid #DADAD6;height:25px;z-index:3}
+.grade tbody th{position:sticky;left:0;width:38px;z-index:2}.grade thead th:first-child{left:0;z-index:4}
+.grade th.on{background:#DCE6D2;color:var(--tinta);font-weight:650}
+.grade td{border-right:1px solid #ECECEA;border-bottom:1px solid #ECECEA;height:27px;padding:0 9px;text-align:right;background:#fff!important;cursor:cell;overflow:hidden;text-overflow:ellipsis;max-width:0}
+.grade td.t{text-align:left}.grade td.m{text-align:center}
+.grade td.h{background:var(--grafite)!important;color:#fff;font-weight:600;text-align:center;border-color:#46484C;font-size:13px}
+.grade td.s{font-weight:650;font-size:15px;border-right-color:transparent;overflow:visible;text-align:left}
+.grade td.tot{background:#E6ECDF!important;font-weight:650}
+.grade td.ed{color:#1D55B8;background:#F6F9FE!important}
+.grade td.ok{color:var(--bom);font-weight:600}.grade td.fa{color:#fff;background:#C63B3B!important;font-weight:650}.grade td.ne{color:var(--verm);font-weight:600}
+.grade td.db{background-image:linear-gradient(90deg,#CFE0BD var(--p),transparent var(--p))!important;background-size:100% 72%!important;background-position:0 50%!important;background-repeat:no-repeat!important}
+.grade td.sel{outline:2px solid var(--verde);outline-offset:-2px}
+.grade td.muda{animation:muda .9s}@keyframes muda{0%{box-shadow:inset 0 0 0 40px #FFF0B8}100%{box-shadow:inset 0 0 0 40px transparent}}
+.grade td input{width:100%;height:23px;border:0;outline:0;background:none;text-align:inherit;padding:0;font:inherit;color:inherit}
+.abinhas{display:flex;gap:2px;border-top:1px solid #D5D5D1;background:#F0F0EE;padding:0 8px;flex:none;align-items:center;min-height:34px;overflow-x:auto}
+.abinhas span{padding:8px 15px;font-size:13px;background:#fff;border-bottom:2px solid var(--verde);font-weight:650;white-space:nowrap}
+.abinhas p{margin-left:auto;font-size:12.5px;color:var(--tinta2);padding:0 8px;white-space:nowrap}
+@media (min-width:900px) and (min-height:560px){body{height:100dvh}}
+@media (max-width:760px){.folha{margin:10px 0 0;border-width:1px 0;border-radius:0;min-height:560px}.abinhas p{margin-left:12px}}
 </style>
 </head>
 <body>
-<div class="demo">
-  <div class="wrap">
-    <span data-t="aviso"></span>
-    <span class="acts">
-      <span class="lang" role="group" aria-label="Idioma / Language">
-        <button type="button" data-lang="pt">PT</button><button type="button" data-lang="en">EN</button>
-      </span>
-      <a href="../" data-t="voltar"></a>
-    </span>
-  </div>
-</div>
-
-<main class="wrap">
-  <header class="top">
-    <div>
-      <h1 data-t="titulo"></h1>
-      <p data-t="subtitulo"></p>
-    </div>
-    <div class="stamp" id="stamp"></div>
-  </header>
-
-  <div class="plant">
-    <div class="seg-ctl" id="plants" role="group"></div>
-    <span class="sum" id="plantSum"></span>
-  </div>
-  <nav class="seq" id="seq" aria-label="Etapas"></nav>
-  <div class="keys" id="keys"></div>
-
-  <section class="stage" aria-live="polite">
-    <div class="stage-head" id="head"></div>
-    <div class="tabs" role="tablist" id="tabs"></div>
-    <div id="pane" class="pane" role="tabpanel"></div>
-  </section>
-</main>
-
+<div class="filtros" id="filtros"></div>
+<main class="folha"><div class="barra"><div class="ref" id="ref">B4</div><div class="fx">fx</div><input id="fx" spellcheck="false" autocomplete="off" aria-label="Fórmula"></div><div class="grade" id="grade" tabindex="0"></div><div class="abinhas"><span id="aba"></span><p id="aviso"></p></div></main>
+<script src="../bi/dados.js"></script>
+<script src="../bi/bi.js"></script>
 <script>
-const TXT={
-pt:{
-  aviso:"Demonstração com dados fictícios da DemoFoods. Nenhum número aqui representa uma operação real.",voltar:"Voltar ao portfólio",
-  titulo:"Plano de etapas",subtitulo:"O que cada etapa de produção vai entregar e se há embalagem e insumo para executá-la.",
-  dados_ate:"Dados até {d}",etapas:"etapas",
-  resumo:"{n} etapas: {c} concluídas, {a} em andamento, {i} não iniciadas. {f} abertas com falta de material.",
-  etapa:"etapa", falta_k:"falta",
-  k_done:"Concluída",k_run:"Em andamento",k_new:"Não iniciada",
-  f_lotes:"Lotes",f_volume:"Volume",f_peso:"Peso de produção",f_prod:"Produção",
-  prod_txt:"{u} un de varejo",prod_pk:" e {p} packs",
-  s_dem:"Demanda",s_dist:"Distribuição",s_emb:"Embalagens",s_ins:"Insumos",s_fora:"Fora da faixa",s_lotes:"Lotes",
-  dem_lead:"Quanto da demanda de cada destino as etapas anteriores já cobriram, quanto esta etapa produz e o que ainda fica em aberto.",
-  dem_var:"Varejo",dem_ind:"Industrial",em_un:"em unidades",em_pk:"em packs",u_un:"un",u_pk:"packs",
-  d_total:"Demanda total",d_antes:"Etapas anteriores",d_esta:"Esta etapa",d_falta:"Em aberto depois desta",
-  v_falta:"Ficam {n} {u} em aberto para as próximas etapas.",v_ja:"A demanda já tinha sido atendida pelas etapas anteriores.",v_fecha:"Esta etapa fecha a demanda.",
-  v_exc:"Excedente de {n} {u} além da demanda.",sem_dem:"Sem demanda cadastrada para {p} neste destino.",sem_dem_exc:" As {n} {u} da etapa ficam como excedente.",
-  regra:"Regra de produção: industrial primeiro. Cada etapa faz packs industriais até completar a demanda industrial em aberto, e o restante vai para varejo.",
-  dist_lead:"Como o volume da etapa sai embalado.",dist_ind:"Industrial",dist_var:"Varejo",sem_ind:"Sem packs industriais nesta etapa.",
-  tot_pk:"{n} packs, {kg} kg",tot_un:"{n} un, {kg} kg",
-  emb_lead:"Embalagens que a etapa consome, contra o estoque da fábrica. A necessidade inclui {m} de margem.",
-  ins_lead:"Insumos de produção pela dose por kg ou por unidade, e materiais de envase pelo fator de consumo.",
-  concl_lead:"Etapa concluída: o material já foi consumido. A tabela mostra o que a etapa usou; a comparação com o estoque vale só para etapas em aberto.",
-  so_falta:"Mostrar só o que falta",nada_falta:"Nada em falta nesta etapa.",
-  c_item:"Item",c_nec:"Necessidade",c_usado:"Consumo",c_est:"Estoque",c_saldo:"Saldo",c_cob:"Cobertura",c_sit:"Situação",
-  g_prod:"Insumos de produção",g_env:"Materiais de envase",fator:"fator",
-  fora_lead:"{n} categorias com peso médio fora da faixa da embalagem industrial. Elas vão para varejo, somando {u} un.",
-  fora_none:"Todas as categorias desta etapa cabem na faixa da embalagem industrial.",fora_na:"Não se aplica: a etapa não produz packs industriais.",
-  c_lote:"Lote",c_cat:"Categoria",c_med:"Peso médio",c_faixa:"Faixa do industrial",c_motivo:"Motivo",c_un:"Unidades",c_emb:"Embalagem",
-  lotes_lead:"Lotes de matéria-prima da etapa e o que cada um rende pela regra industrial primeiro.",
-  c_seq:"Ordem",c_prod:"Produto",c_peso:"Peso previsto",c_pot:"Potencial (un)",c_pk:"Packs",c_var:"Varejo (un)",c_fase:"Fase",
-  sit:{OK:"Ok",FALTA:"Falta","SEM NECESSIDADE":"Sem necessidade","SEM DEMANDA":"Sem demanda"},
-  alerta_lotes:"Lotes: {l}.",
-},
-en:{
-  aviso:"Demo with made-up DemoFoods data. None of these numbers come from a real operation.",voltar:"Back to portfolio",
-  titulo:"Production stage plan",subtitulo:"What each production stage will deliver, and whether there is packaging and material to run it.",
-  dados_ate:"Data through {d}",etapas:"stages",
-  resumo:"{n} stages: {c} done, {a} in progress, {i} not started. {f} open with material short.",
-  etapa:"stage", falta_k:"short",
-  k_done:"Done",k_run:"In progress",k_new:"Not started",
-  f_lotes:"Lots",f_volume:"Volume",f_peso:"Production weight",f_prod:"Output",
-  prod_txt:"{u} retail units",prod_pk:" and {p} packs",
-  s_dem:"Demand",s_dist:"Breakdown",s_emb:"Packaging",s_ins:"Materials",s_fora:"Off range",s_lotes:"Lots",
-  dem_lead:"How much of each channel's demand earlier stages already covered, what this stage produces, and what stays open.",
-  dem_var:"Retail",dem_ind:"Bulk",em_un:"in units",em_pk:"in packs",u_un:"units",u_pk:"packs",
-  d_total:"Total demand",d_antes:"Earlier stages",d_esta:"This stage",d_falta:"Open after this",
-  v_falta:"{n} {u} stay open for the next stages.",v_ja:"Demand was already met by earlier stages.",v_fecha:"This stage closes the demand.",
-  v_exc:"{n} {u} beyond demand.",sem_dem:"No demand on file for {p} in this channel.",sem_dem_exc:" The stage's {n} {u} are surplus.",
-  regra:"Production rule: bulk first. Each stage fills bulk packs until open bulk demand is met, and the rest goes to retail.",
-  dist_lead:"How the stage's volume comes out packed.",dist_ind:"Bulk",dist_var:"Retail",sem_ind:"No bulk packs in this stage.",
-  tot_pk:"{n} packs, {kg} kg",tot_un:"{n} units, {kg} kg",
-  emb_lead:"Packaging the stage uses, against the plant's stock. Requirement includes a {m} margin.",
-  ins_lead:"Production materials by dose per kg or per unit, and packing supplies by usage factor.",
-  concl_lead:"Stage done: the material has been used. The table shows what the stage consumed; the stock check applies only to open stages.",
-  so_falta:"Show only what's short",nada_falta:"Nothing short in this stage.",
-  c_item:"Item",c_nec:"Required",c_usado:"Used",c_est:"Stock",c_saldo:"Balance",c_cob:"Coverage",c_sit:"Status",
-  g_prod:"Production materials",g_env:"Packing supplies",fator:"factor",
-  fora_lead:"{n} grades with average weight outside the bulk pack range. They go to retail, adding up to {u} units.",
-  fora_none:"Every grade in this stage fits the bulk pack range.",fora_na:"Not applicable: the stage makes no bulk packs.",
-  c_lote:"Lot",c_cat:"Grade",c_med:"Avg weight",c_faixa:"Bulk range",c_motivo:"Reason",c_un:"Units",c_emb:"Packaging",
-  lotes_lead:"Raw material lots in the stage and what each yields under the bulk-first rule.",
-  c_seq:"Order",c_prod:"Product",c_peso:"Expected weight",c_pot:"Potential (units)",c_pk:"Packs",c_var:"Retail (units)",c_fase:"Stage",
-  sit:{OK:"Ok",FALTA:"Short","SEM NECESSIDADE":"Not needed","SEM DEMANDA":"No demand"},
-  alerta_lotes:"Lots: {l}.",
-}};
-const VAL_EN={"Fábrica 1":"Plant 1","Fábrica 2":"Plant 2","Fábrica 3":"Plant 3",
-  "Varejo P":"Retail S","Varejo M":"Retail M","Varejo G":"Retail L","Varejo GG":"Retail XL","Industrial padrão":"Bulk standard","Industrial grande":"Bulk large",
-  "Finalizado":"Closed","Em envase":"Packing","Em processamento":"Processing","Não iniciado":"Not started",
-  "Insumo A":"Material A","Insumo B":"Material B","Insumo C":"Material C","Insumo D":"Material D","Insumo E":"Material E",
-  "Lacre industrial":"Bulk pack seal","Etiqueta de produto":"Product label","Palete":"Pallet","Filme stretch":"Stretch film","Caixa de amostra":"Sample box",
-  "ml/kg × peso de produção":"ml/kg × production weight","ml/un × unidades equivalentes":"ml per unit × equivalent units",
-  "2 por pack industrial":"2 per bulk pack","1 por unidade de varejo":"1 per retail unit","por unidade equivalente":"per equivalent unit",
-  "Confira as situações dos lotes da etapa.":"Check the status of the stage's lots.","PREVISÃO DUPLICADA":"DUPLICATE FORECAST"};
-
-const $=id=>document.getElementById(id);
-const langGet=()=>{try{return localStorage.getItem("portfolio.lang")}catch(e){return null}},langSet=v=>{try{localStorage.setItem("portfolio.lang",v)}catch(e){}};
-const store={get(k){try{return localStorage.getItem("dp."+k)}catch(e){return null}},set(k,v){try{localStorage.setItem("dp."+k,v)}catch(e){}}};
-let LANG=langGet()||((navigator.language||"").toLowerCase().startsWith("pt")?"pt":"en");
-const t=(k,vars)=>{let s=TXT[LANG][k]??TXT.pt[k]??k;if(vars)for(const[a,b]of Object.entries(vars))s=s.replace("{"+a+"}",b);return s;};
-const v=s=>s==null?"":LANG==="pt"?s:(VAL_EN[s]??s);
-const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let NF0,NF1,PCT,FS;
-function setNumbers(){const l=LANG==="pt"?"pt-BR":"en-US";NF0=new Intl.NumberFormat(l,{maximumFractionDigits:0});NF1=new Intl.NumberFormat(l,{maximumFractionDigits:1});PCT=new Intl.NumberFormat(l,{style:"percent",maximumFractionDigits:0});FS=new Intl.NumberFormat(l,{maximumSignificantDigits:3});}
-const isN=x=>typeof x==="number"&&isFinite(x);
-const n0=x=>isN(x)?NF0.format(x):"–";
-const q=(x,um)=>!isN(x)?"–":(um==="L"||um==="KG")?NF1.format(x):NF0.format(x);
-const fd=iso=>{if(!iso)return"–";const[y,m,d]=iso.split("-");return LANG==="pt"?`${d}/${m}/${y}`:`${m}/${d}/${y}`;};
-const etq=e=>LANG==="pt"?`${e.etapa} etapa`:`Stage ${parseInt(e.etapa)}`;
-const etqShort=e=>LANG==="pt"?e.etapa:"#"+parseInt(e.etapa);
-const STC={"Finalizado":"--s-done","Em andamento":"--s-run","Não iniciado":"--s-new"};
-const STL={"Finalizado":"k_done","Em andamento":"k_run","Não iniciado":"k_new"};
-
-let D,PLANTS,plant,sel=0,tab=store.get("tab")||"dem",onlyShort={emb:false,ins:false};
-
-const aberta=e=>e.status!=="Finalizado";
-const faltas=e=>aberta(e)?{dem:e.demanda.filter(d=>d.situacao==="FALTA").length,emb:e.embalagens.filter(r=>r.situacao==="FALTA").length,ins:e.insumos.filter(r=>r.situacao==="FALTA").length}:{dem:0,emb:0,ins:0};
-const faltaMat=e=>{const f=faltas(e);return f.emb+f.ins;};
-
-function renderPlants(){
-  $("plants").innerHTML=PLANTS.map(p=>`<button type="button" data-p="${esc(p)}" aria-pressed="${p===plant}">${esc(v(p))}</button>`).join("");
-  $("plants").querySelectorAll("button").forEach(b=>b.onclick=()=>{plant=b.dataset.p;sel=0;store.set("plant",plant);render();});
-  const E=D.fabricas[plant],c=s=>E.filter(e=>e.status===s).length;
-  $("plantSum").textContent=t("resumo",{n:E.length,c:c("Finalizado"),a:c("Em andamento"),i:c("Não iniciado"),f:E.filter(e=>faltaMat(e)>0).length});
+"use strict";
+moldura({titulo: T("Planejamento do ensaque", "Bagging plan"), sub: T("Planilha viva: mude um número azul e tudo recalcula", "Live workbook: change a blue number and everything recalculates")});
+$("aviso").textContent = T("Azul é entrada. As outras células são fórmulas; clique para ver.", "Blue cells are inputs. The others are formulas; click to see them.");
+/* etapas: cada lavoura de cada unidade vira uma etapa, na ordem de colheita */
+const ET = {}; BASE.UN.forEach(u => ET[u] = BASE.lavouras.filter(l => l.un === u)); let un = "Unidade 2", et = 6;
+const COL = "ABCDEFGH".split(""), LARGS = [190, 118, 118, 128, 128, 128, 118, 128], ULT = 34; let C = {}, sel = "B4", edita = null, antes = {};
+const FN = {SUM: ["SOMA", a => a.flat().reduce((s, v) => s + (+v || 0), 0)], ROUNDUP: ["ARREDONDAR.PARA.CIMA", ([v, d]) => { const p = 10 ** (d || 0); return Math.ceil(v * p - 1e-9) / p; }], ROUNDDOWN: ["ARREDONDAR.PARA.BAIXO", ([v, d]) => { const p = 10 ** (d || 0); return Math.floor(v * p + 1e-9) / p; }], ROUND: ["ARRED", ([v, d]) => { const p = 10 ** (d || 0); return Math.round(v * p) / p; }], IF: ["SE", ([c, a, b]) => c ? a : b], MIN: ["MÍNIMO", a => Math.min(...a.flat())], MAX: ["MÁXIMO", a => Math.max(...a.flat())], ABS: ["ABS", ([v]) => Math.abs(v)], SUMPRODUCT: ["SOMARPRODUTO", ([a, b]) => a.reduce((s, v, i) => s + v * b[i], 0)], COUNTIF: ["CONT.SE", ([a, x]) => a.filter(v => v === x).length]};
+const PT2EN = Object.fromEntries(Object.entries(FN).map(([k, v]) => [v[0].normalize("NFD").replace(/[\u0300-\u036f]/g, ""), k]));
+/* leitor de fórmulas: soma, conta, comparação, texto, intervalo e as funções acima, em português ou inglês */
+function fichas(s) { const r = [], re = /\s*(?:(\d+(?:\.\d+)?%?)|("[^"]*")|(\$?[A-H]\$?\d+(?::\$?[A-H]\$?\d+)?)|([A-Za-zÀ-ú][A-Za-zÀ-ú.]*)|(<>|<=|>=|[-+*/^&=<>();,]))/gy; let m; while (re.lastIndex < s.length && (m = re.exec(s))) r.push(m[1] ? ["n", m[1]] : m[2] ? ["s", m[2]] : m[3] ? ["r", m[3]] : m[4] ? ["f", m[4]] : ["o", m[5]]); if (r.map(x => x[1]).join("").length < s.replace(/\s/g, "").length) throw 0; return r; }
+function calcula(s, ve) {
+  const f = fichas(s); let i = 0; const olha = () => f[i] && f[i][1], come = x => { if (olha() !== x) throw 0; i++; }, cel = r => r.replace(/\$/g, ""), num = v => typeof v === "number" ? v : v === "" || v == null ? 0 : (() => { throw 0; })();
+  const comp = () => { let a = conc(); while (["=", "<>", "<", ">", "<=", ">="].includes(olha())) { const o = f[i++][1], b = conc(); a = o === "=" ? a === b : o === "<>" ? a !== b : o === "<" ? a < b : o === ">" ? a > b : o === "<=" ? a <= b : a >= b; } return a; }, conc = () => { let a = somaE(); while (olha() === "&") { i++; a = String(a) + String(somaE()); } return a; };
+  const somaE = () => { let a = mult(); while (olha() === "+" || olha() === "-") { const o = f[i++][1], b = mult(); a = o === "+" ? num(a) + num(b) : num(a) - num(b); } return a; }, mult = () => { let a = una(); while (olha() === "*" || olha() === "/") { const o = f[i++][1], b = una(); if (o === "/" && !num(b)) throw "#DIV/0!"; a = o === "*" ? num(a) * num(b) : num(a) / num(b); } return a; }, una = () => { if (olha() === "-") { i++; return -num(una()); } if (olha() === "+") { i++; return una(); } return atomo(); };
+  const atomo = () => { const x = f[i++]; if (!x) throw 0; if (x[0] === "n") { const p = x[1].endsWith("%"), v = parseFloat(x[1].replace(",", ".")); return p ? v / 100 : v; } if (x[0] === "s") return x[1].slice(1, -1); if (x[0] === "r") { const [a, b] = cel(x[1]).split(":"); if (!b) return ve(a); const o = []; for (let c = COL.indexOf(a[0]); c <= COL.indexOf(b[0]); c++) for (let l = +a.slice(1); l <= +b.slice(1); l++) o.push(ve(COL[c] + l)); return o; }
+    if (x[0] === "f") { const n = x[1].toUpperCase(), k = FN[n] ? n : PT2EN[n.normalize("NFD").replace(/[\u0300-\u036f]/g, "")]; if (!k) throw "#NOME?"; come("("); const a = []; if (olha() !== ")") { a.push(comp()); while (olha() === ";" || olha() === ",") { i++; a.push(comp()); } } come(")"); return FN[k][1](a); } if (x[1] === "(") { const v = comp(); come(")"); return v; } throw 0; };
+  const v = comp(); if (i < f.length) throw 0; return v;
 }
-function renderSeq(){
-  const E=D.fabricas[plant];
-  $("seq").innerHTML=E.map((e,i)=>{const f=faltaMat(e);return `<button type="button" class="st" style="--c:var(${STC[e.status]})" data-i="${i}" aria-current="${i===sel}">
-    <b>${esc(etqShort(e))}</b><span>${esc(e.produtos)}</span><span class="${f?"fl":""}">${f?`${f} ${t("falta_k")}`:esc(t(STL[e.status]))}</span></button>`;}).join("");
-  $("seq").querySelectorAll(".st").forEach(b=>b.onclick=()=>{sel=+b.dataset.i;render(false);});
-  const cur=$("seq").querySelector('[aria-current="true"]');if(cur)cur.scrollIntoView({block:"nearest",inline:"nearest"});
-  $("keys").innerHTML=Object.entries(STL).map(([s,k])=>`<span><i style="background:var(${STC[s]})"></i>${esc(t(k))}</span>`).join("");
+const mostraF = s => !EN ? s.replace(/[A-Z]+(?=\()/g, n => FN[n] ? FN[n][0] : n).replace(/,/g, ";").replace(/(\d)\.(\d)/g, "$1,$2") : s;
+let cache = {}; const val = k => { if (k in cache) return cache[k]; const c = C[k]; if (!c) return ""; if (typeof c.v !== "string" || c.v[0] !== "=") return cache[k] = c.v; cache[k] = "#REF!"; let r; try { r = calcula(c.v.slice(1), val); } catch (e) { r = typeof e === "string" ? e : "#VALOR!"; } return cache[k] = r; };
+function monta() {
+  C = {}; const l = ET[un][et], ls = BASE.lotes.filter(x => x.lav === l.id), kg = Object.fromEntries(BASE.PENS.map(p => [p, soma(ls.filter(x => x.pen === p), x => x.kg)])), kgs = Object.fromEntries(BASE.PENS.map(p => [p, (ls.find(x => x.pen === p) || BASE.lotes.find(x => x.mat === l.mat && x.pen === p) || {kgs: 15}).kgs]));
+  const p = (k, v, o = {}) => C[k] = {v, ...o}, h = (r, xs) => xs.forEach((x, i) => p(COL[i] + r, x, {c: "h"})), n = l.id.split("").reduce((a, c) => a + c.charCodeAt(0) * 7, et * 31), gir = (a, b, q) => a + ((n * (q + 3) * 37) % 100) / 100 * (b - a), tot = soma(Object.values(kg), x => x);
+  p("A1", T(`Etapa ${et + 1}, ${nome(un)}`, `Stage ${et + 1}, ${nome(un)}`), {c: "s"}); p("D1", T("Material", "Material"), {c: "t"}); p("E1", nome(l.mat), {c: "t"}); p("F1", T("Lavoura", "Field"), {c: "t"}); p("G1", l.id, {c: "t"});
+  p("A2", T("Sobrepeso", "Overweight"), {c: "t"}); p("B2", .02, {e: 1, f: "p1"}); p("D2", T("Margem de insumos", "Supply margin"), {c: "t"}); p("E2", .05, {e: 1, f: "p1"});
+  h(3, [T("Peneira", "Sieve"), "Kg", T("Kg por saco", "Kg per bag"), T("Sacos", "Bags"), T("% da etapa", "% of stage")]);
+  BASE.PENS.forEach((x, i) => { const r = 4 + i; p("A" + r, x, {c: "m"}); p("B" + r, Math.round(kg[x]), {e: 1}); p("C" + r, Math.round(kgs[x] * 10) / 10, {e: 1, f: "1"}); p("D" + r, `=ROUNDDOWN(B${r}/(C${r}*(1+$B$2)),0)`); p("E" + r, `=IF($D$11=0,0,D${r}/$D$11)`, {f: "p1", bar: 2.6}); });
+  p("A11", "Total", {c: "tot t"}); p("B11", "=SUM(B4:B10)", {c: "tot"}); p("C11", "=IF(D11=0,0,B11/D11)", {c: "tot", f: "1"}); p("D11", "=SUM(D4:D10)", {c: "tot"}); p("E11", "=SUM(E4:E10)", {c: "tot", f: "p1"});
+  h(13, [T("Embalagem", "Packaging"), T("% da etapa", "% of stage"), T("Sacos", "Bags"), T("Sacos por un.", "Bags per unit"), T("Unidades", "Units"), T("Demanda", "Demand"), T("Em aberto", "Still open"), T("Atendimento", "Coverage")]);
+  const bags = tot / (l.pot ? tot / l.pot : 15), dist = [.38, .22, .12]; [["Saco padrão", 1], ["Saco linha 2", 1], ["Saco exportação", 1], ["Big bag", 50]].forEach(([x, q], i) => { const r = 14 + i; p("A" + r, nome(x), {c: "t"}); p("B" + r, i < 3 ? dist[i] : "=1-SUM(B14:B16)", {e: i < 3 ? 1 : 0, f: "p0"}); p("C" + r, `=ROUND($D$11*B${r},0)`); p("D" + r, q, {e: i === 3 ? 1 : 0}); p("E" + r, `=ROUNDUP(C${r}/D${r},0)`); p("F" + r, Math.round(bags * (i < 3 ? dist[i] : .28) * gir(.7, 1.32, i) / 50) * 50, {e: 1}); p("G" + r, `=MAX(F${r}-C${r},0)`, {neg: 1}); p("H" + r, `=IF(F${r}=0,1,MIN(C${r}/F${r},1))`, {f: "p0", bar: 1}); });
+  p("A18", "Total", {c: "tot t"}); p("B18", "=SUM(B14:B17)", {c: "tot", f: "p0"}); p("C18", "=SUM(C14:C17)", {c: "tot"}); p("D18", "", {c: "tot"}); p("E18", "=SUM(E14:E17)", {c: "tot"}); p("F18", "=SUM(F14:F17)", {c: "tot"}); p("G18", "=SUM(G14:G17)", {c: "tot"}); p("H18", "=IF(F18=0,1,1-G18/F18)", {c: "tot", f: "p0"});
+  h(20, [T("Insumo", "Supply"), T("Base", "Base"), T("Consumo por un.", "Use per unit"), T("Necessário", "Needed"), T("Com margem", "With margin"), T("Estoque", "Stock"), T("Saldo", "Balance"), T("Situação", "Status")]);
+  const IN = [[T("Saco vazio padrão", "Standard empty bag"), "=E14", 1], [T("Saco vazio linha 2", "Line 2 empty bag"), "=E15", 1], [T("Saco vazio exportação", "Export empty bag"), "=E16", 1], [T("Big bag vazio", "Empty big bag"), "=E17", 1], [T("Etiqueta de lote", "Lot label"), "=SUM(E14:E17)", 1], [T("Etiqueta de exportação", "Export label"), "=E16", 2], [T("Lacre", "Seal"), "=E17", 2], [T("Palete", "Pallet"), "=C18/50+E17", 1], [T("Filme stretch (kg)", "Stretch film (kg)"), "=C18", .012], [T("Produto de tratamento A (L)", "Treatment product A (L)"), "=B11/1000", 1.9], [T("Produto de tratamento B (L)", "Treatment product B (L)"), "=B11/1000", .85], [T("Corante (L)", "Colorant (L)"), "=B11/1000", .42]];
+  const baseN = {0: .38 * bags, 1: .22 * bags, 2: .12 * bags, 3: .28 * bags / 50, 4: .73 * bags, 5: .24 * bags, 6: .012 * bags, 7: bags / 38, 8: bags * .012, 9: tot / 1000 * 1.9, 10: tot / 1000 * .85, 11: tot / 1000 * .42};
+  IN.forEach(([x, b, q], i) => { const r = 21 + i, st = baseN[i] * gir(.82, 1.9, i + 5), pas = st > 2000 ? 100 : st > 300 ? 10 : 1; p("A" + r, x, {c: "t"}); p("B" + r, b); p("C" + r, q, {e: 1, f: q < 1 || q % 1 ? "3" : "0"}); p("D" + r, `=ROUNDUP(B${r}*C${r},0)`); p("E" + r, `=ROUNDUP(D${r}*(1+$E$2),0)`); p("F" + r, Math.round(st / pas) * pas, {e: 1}); p("G" + r, `=F${r}-E${r}`, {neg: 2}); p("H" + r, `=IF(G${r}<0,"${T("Falta", "Short")}","Ok")`, {sit: 1}); });
+  p("A34", T("Insumos em falta", "Supplies short"), {c: "tot t"}); COL.slice(1, 7).forEach(c => p(c + "34", "", {c: "tot"})); p("H34", `=COUNTIF(H21:H32,"${T("Falta", "Short")}")`, {c: "tot"}); if (!C["H34"]) return;
 }
-function renderHead(e){
-  const prod=t("prod_txt",{u:n0(e.un_varejo)})+(e.packs?t("prod_pk",{p:n0(e.packs)}):"");
-  const L=e.lotes.filter(l=>l.situacao&&l.situacao!=="OK");
-  $("head").innerHTML=`<h2>${esc(etq(e))} <span>${esc(e.produtos)}</span><span class="status">${esc(t(STL[e.status]))}</span></h2>
-    <dl class="facts">
-      <div><dt>${t("f_lotes")}</dt><dd class="n">${e.n_lotes}</dd></div>
-      <div><dt>${t("f_volume")}</dt><dd class="n">${n0(e.volume)} kg</dd></div>
-      <div><dt>${t("f_peso")}</dt><dd class="n">${n0(e.peso_producao)} kg</dd></div>
-      <div><dt>${t("f_prod")}</dt><dd class="n">${esc(prod)}</dd></div>
-    </dl>
-    ${e.alerta?`<p class="alert">${esc(v(e.alerta))} ${esc(t("alerta_lotes",{l:L.map(l=>l.lote+" ("+v(l.situacao).toLowerCase()+")").join(", ")}))}</p>`:""}`;
+const fmt = (v, c) => typeof v !== "number" ? esc(v) : (c.f || "0")[0] === "p" ? pct(v, +(c.f[1] || 0)) : nf(v, +(c.f || 0));
+const classe = (k, c, v) => [c.c || "", c.e ? "ed" : "", c.sit ? (v === "Ok" ? "ok m" : "fa m") : "", c.neg && typeof v === "number" && (c.neg === 1 ? v > 0 : v < 0) ? "ne" : "", c.bar && typeof v === "number" ? "db" : ""].join(" ").trim();
+function desenha() {
+  cache = {}; const g = $("grade"); if (!g.firstChild) { g.innerHTML = `<table role="grid"><colgroup><col style="width:38px">${LARGS.map(w => `<col style="width:${w}px">`).join("")}</colgroup><thead><tr><th></th>${COL.map(c => `<th data-c="${c}">${c}</th>`).join("")}</tr></thead><tbody>${Array.from({length: ULT}, (_, i) => `<tr><th data-l="${i + 1}">${i + 1}</th>${COL.map(c => `<td data-k="${c}${i + 1}"></td>`).join("")}</tr>`).join("")}</tbody></table>`; g._td = Object.fromEntries([...g.querySelectorAll("td")].map(t => [t.dataset.k, t])); }
+  for (const k in g._td) { const c = C[k], td = g._td[k], v = c ? val(k) : "", t = c ? fmt(v, c) : ""; if (td._t !== t) { td.innerHTML = t; if (td._t !== undefined && antes[k] !== undefined && antes[k] !== t && c && !desenha.novo) { td.classList.remove("muda"); void td.offsetWidth; td.classList.add("muda"); } td._t = t; } antes[k] = t; const mu = td.classList.contains("muda"); td.className = (c ? classe(k, c, v) : "") + (mu ? " muda" : "") + (k === sel ? " sel" : ""); if (c && c.bar) td.style.setProperty("--p", Math.min(100, Math.max(0, v * 100 * c.bar)) + "%"); }
+  g.querySelectorAll("th.on").forEach(x => x.classList.remove("on")); g.querySelector(`th[data-c="${sel[0]}"]`).classList.add("on"); g.querySelector(`th[data-l="${sel.slice(1)}"]`).classList.add("on"); $("ref").textContent = sel; if (document.activeElement !== $("fx")) $("fx").value = bruto(sel); $("aba").textContent = T(`Etapa ${et + 1}`, `Stage ${et + 1}`); desenha.novo = false;
 }
-const SECTIONS=[["dem","s_dem"],["dist","s_dist"],["emb","s_emb"],["ins","s_ins"],["fora","s_fora"],["lotes","s_lotes"]];
-function renderTabs(e){
-  const f=faltas(e),cnt={dem:f.dem,emb:f.emb,ins:f.ins,fora:e.fora_spec.length,lotes:e.lotes.length},bad={dem:f.dem>0,emb:f.emb>0,ins:f.ins>0};
-  $("tabs").innerHTML=SECTIONS.map(([k,l])=>`<button type="button" class="tab" role="tab" data-k="${k}" aria-selected="${k===tab}">${esc(t(l))}${cnt[k]?`<span class="badge${bad[k]?" bad":""}">${cnt[k]}</span>`:""}</button>`).join("");
-  $("tabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.k;store.set("tab",tab);renderTabs(e);renderPane(e);});
-}
-
-/* ---------- seções ---------- */
-function paneDem(e){
-  const rows=e.demanda.map(d=>{
-    const I=d.destino==="Industrial",u=I?t("u_pk"):t("u_un"),name=I?t("dem_ind"):t("dem_var"),col=I?"--ind":"--var";
-    if(!isN(d.total)){const ex=isN(d.producao)&&d.producao>0;
-      return `<div class="dline"><div class="dname">${name}<small>${I?t("em_pk"):t("em_un")}</small></div><div><div class="empty">${esc(t("sem_dem",{p:e.produtos}))}${ex?esc(t("sem_dem_exc",{n:n0(d.producao),u})):""}</div></div></div>`;}
-    const T=d.total,antes=Math.min(d.antes||0,T),agora=Math.min(d.producao||0,d.aberta||0),falta=d.falta||0;
-    const w=x=>(T>0?x/T*100:0).toFixed(2)+"%";
-    let verdict,cls;
-    if(falta>0){verdict=t("v_falta",{n:n0(falta),u});cls="bad";}
-    else if((d.aberta||0)===0){verdict=t("v_ja");cls="none";}
-    else{verdict=t("v_fecha");cls="good";}
-    return `<div class="dline" style="--c:var(${col})"><div class="dname">${name}<small>${I?t("em_pk"):t("em_un")}</small></div><div>
-      <div class="track" role="img" aria-label="${esc(verdict)}"><i class="before" style="width:${w(antes)}"></i><i class="now" style="width:${w(agora)}"></i><i class="gap" style="width:${w(falta)}"></i></div>
-      <div class="dnums">
-        <div><span class="k" style="background:var(--sunk);outline:1px solid var(--line)"></span>${t("d_total")}<b class="n">${n0(T)}</b></div>
-        <div><span class="k" style="background:var(--before)"></span>${t("d_antes")}<b class="n">${n0(antes)}</b></div>
-        <div><span class="k" style="background:var(${col})"></span>${t("d_esta")}<b class="n">${n0(d.producao||0)}</b></div>
-        <div class="${falta>0?"short":""}"><span class="k" style="background:var(--short)"></span>${t("d_falta")}<b class="n">${n0(falta)}</b></div>
-      </div>
-      <div class="verdict ${cls}">${esc(verdict)}</div>
-      ${(d.excedente||0)>0?`<div class="note" style="margin-top:4px">${esc(t("v_exc",{n:n0(d.excedente),u}))}</div>`:""}
-    </div></div>`;}).join("");
-  return `<p class="lead">${t("dem_lead")}</p><div class="demand">${rows}</div><p class="note">${t("regra")}</p>`;
-}
-function paneDist(e){
-  const grp=(title,R,I)=>{const tot=R.reduce((a,r)=>a+(r.qtd||0),0),mx=Math.max(1,...R.map(r=>r.qtd||0)),kg=R.reduce((a,r)=>a+(r.peso||0),0);
-    return `<div class="group" style="--c:var(${I?"--ind":"--var"})"><h3>${title}</h3><div class="tot n">${t(I?"tot_pk":"tot_un",{n:n0(tot),kg:n0(kg)})}</div>
-      ${R.map(r=>`<div class="brow"><div>${esc(v(r.item))}</div><div class="mini"><i style="width:${((r.qtd||0)/mx*100).toFixed(1)}%"></i></div><div class="val n">${n0(r.qtd)}<small>${tot?PCT.format((r.qtd||0)/tot):""}</small></div></div>`).join("")}</div>`;};
-  const pk=e.distribuicao.filter(r=>r.unidade==="Packs"),un=e.distribuicao.filter(r=>r.unidade==="Unidades");
-  return `<p class="lead">${t("dist_lead")}</p><div class="split">${pk.length?grp(t("dist_ind"),pk,true):`<div class="group"><h3>${t("dist_ind")}</h3><div class="empty">${t("sem_ind")}</div></div>`}${grp(t("dist_var"),un,false)}</div>`;
-}
-const pill=s=>{const k=s==="FALTA"?"FALTA":s==="OK"?"OK":"NA";return `<span class="pill ${k}">${esc(TXT[LANG].sit[s]||s)}</span>`;};
-const meter=(est,nec)=>{if(!isN(est)||!isN(nec)||nec<=0)return"";const p=est/nec;return `<span class="meter ${p<1?"low":""}"><span class="mini"><i style="width:${Math.min(p,1)*100}%"></i></span><span class="n">${p>3?"> 300%":PCT.format(p)}</span></span>`;};
-const toggle=k=>`<div class="tools"><label class="switch"><input type="checkbox" data-only="${k}" ${onlyShort[k]?"checked":""}>${t("so_falta")}</label></div>`;
-function covRows(R,open,unit){
-  return R.map(r=>open
-    ?`<tr><td class="name"><b>${esc(v(r.item))}</b>${r.regra?`<small>${esc(v(r.regra))}, ${t("fator")} ${FS.format(r.dose)}</small>`:""}</td><td class="r">${q(r.necessidade,r.um)}${r.um?` <small style="color:var(--muted)">${esc(r.um)}</small>`:""}</td><td class="r">${q(r.estoque,r.um)}</td><td class="r ${isN(r.saldo)&&r.saldo<0?"neg":""}">${q(r.saldo,r.um)}</td><td>${meter(r.estoque,r.necessidade)}</td><td>${pill(r.situacao)}</td></tr>`
-    :`<tr><td class="name"><b>${esc(v(r.item))}</b>${r.regra?`<small>${esc(v(r.regra))}, ${t("fator")} ${FS.format(r.dose)}</small>`:""}</td><td class="r">${q(r.necessidade,r.um)}${r.um?` <small style="color:var(--muted)">${esc(r.um)}</small>`:""}</td></tr>`).join("");
-}
-function covTable(head,body,open){return `<div class="tw"><table><thead><tr>${head.map(([h,r])=>`<th${r?' class="r"':""}>${h}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>`;}
-function headCov(open){return open?[[t("c_item")],[t("c_nec"),1],[t("c_est"),1],[t("c_saldo"),1],[t("c_cob")],[t("c_sit")]]:[[t("c_item")],[t("c_usado"),1]];}
-function paneEmb(e){
-  const open=aberta(e),R=open&&onlyShort.emb?e.embalagens.filter(r=>r.situacao==="FALTA"):e.embalagens;
-  const lead=open?t("emb_lead",{m:"3%"}):t("concl_lead");
-  return `<p class="lead">${lead}</p>${open?toggle("emb"):""}${R.length?covTable(headCov(open),covRows(R,open),open):`<div class="empty">${t("nada_falta")}</div>`}`;
-}
-function paneIns(e){
-  const open=aberta(e),show=R=>open&&onlyShort.ins?R.filter(r=>r.situacao==="FALTA"):R;
-  const cols=open?6:2;
-  const blk=(title,R)=>{const S=show(R);return S.length?`<tr class="sub"><td colspan="${cols}">${title}</td></tr>`+covRows(S,open):"";};
-  const body=blk(t("g_prod"),e.insumos.filter(r=>r.um==="L"))+blk(t("g_env"),e.insumos.filter(r=>r.um!=="L"));
-  return `<p class="lead">${open?t("ins_lead"):t("concl_lead")}</p>${open?toggle("ins"):""}${body?covTable(headCov(open),body,open):`<div class="empty">${t("nada_falta")}</div>`}`;
-}
-function paneFora(e){
-  if(!e.packs)return `<div class="empty">${t("fora_na")}</div>`;
-  if(!e.fora_spec.length)return `<div class="empty">${t("fora_none")}</div>`;
-  const u=e.fora_spec.reduce((a,r)=>a+(r.un||0),0);
-  const num=x=>LANG==="pt"?String(x).replace(".",","):String(x).replace(",",".");
-  const motivo=m=>LANG==="pt"?m:m.replace("Abaixo","Below").replace(",",".");
-  return `<p class="lead">${esc(t("fora_lead",{n:e.fora_spec.length,u:n0(u)}))}</p>${covTable([[t("c_lote")],[t("c_cat")],[t("c_med"),1],[t("c_faixa")],[t("c_motivo")],[t("c_un"),1],[t("c_emb")]],
-    e.fora_spec.map(r=>`<tr><td class="code">${esc(r.lote)}</td><td>${esc(r.categoria)}</td><td class="r">${num(r.medida)} kg</td><td>${esc(LANG==="pt"?r.faixa:r.faixa.replace(" a "," to "))} kg</td><td style="color:var(--warn)">${esc(motivo(r.motivo))} kg</td><td class="r">${n0(r.un)}</td><td>${esc(v(r.embalagem))}</td></tr>`).join(""))}`;
-}
-function paneLotes(e){
-  return `<p class="lead">${t("lotes_lead")}</p>${covTable([[t("c_seq"),1],[t("c_lote")],[t("c_prod")],[t("c_fase")],[t("c_peso"),1],[t("c_pot"),1],[t("c_pk"),1],[t("c_var"),1],[""]],
-    e.lotes.map(r=>`<tr><td class="r">${r.seq}</td><td class="code">${esc(r.lote)}</td><td>${esc(r.produto)}</td><td>${esc(v(r.status))}</td><td class="r">${n0(r.peso)} kg</td><td class="r">${n0(r.potencial)}</td><td class="r">${n0(r.packs)}</td><td class="r">${n0(r.un)}</td><td>${r.situacao&&r.situacao!=="OK"?`<span class="pill W">${esc(v(r.situacao))}</span>`:""}</td></tr>`).join(""))}`;
-}
-const PANES={dem:paneDem,dist:paneDist,emb:paneEmb,ins:paneIns,fora:paneFora,lotes:paneLotes};
-function renderPane(e){$("pane").innerHTML=PANES[tab](e);$("pane").querySelectorAll("[data-only]").forEach(i=>i.onchange=()=>{onlyShort[i.dataset.only]=i.checked;renderPane(e);});}
-
-function render(full=true){
-  const E=D.fabricas[plant];if(sel>=E.length)sel=0;const e=E[sel];
-  if(!SECTIONS.some(([k])=>k===tab))tab="dem";
-  renderPlants();renderSeq();renderHead(e);renderTabs(e);renderPane(e);
-}
-function applyLang(){
-  document.documentElement.lang=LANG==="pt"?"pt-BR":"en";setNumbers();
-  document.title=t("titulo")+" | DemoFoods";
-  document.querySelectorAll("[data-t]").forEach(el=>el.textContent=t(el.dataset.t));
-  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===LANG));
-  if(D){$("stamp").textContent=t("dados_ate",{d:fd(D.meta.fim)});render();}
-}
-document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{LANG=b.dataset.lang;langSet(LANG);applyLang();});
-(async()=>{
-  setNumbers();
-  try{D=window.__DADOS__||await(await fetch("../dados/planejamento.json")).json();}
-  catch(e){document.querySelector("main").insertAdjacentHTML("afterbegin",'<p class="empty">Não foi possível carregar os dados. / The data could not be loaded.</p>');return;}
-  PLANTS=Object.keys(D.fabricas);plant=PLANTS.includes(store.get("plant"))?store.get("plant"):PLANTS[0];
-  // abre na primeira etapa em andamento com falta, para a demo começar mostrando o que o painel faz
-  const E=D.fabricas[plant];const i=E.findIndex(e=>e.status==="Em andamento"&&faltaMat(e)>0);sel=i<0?0:i;
-  applyLang();
-})();
+const bruto = k => { const c = C[k]; if (!c) return ""; if (typeof c.v === "string") return c.v[0] === "=" ? "=" + mostraF(c.v.slice(1)) : c.v; return (c.f || "0")[0] === "p" ? String(Math.round(c.v * 1e4) / 100).replace(".", EN ? "." : ",") + "%" : String(c.v).replace(".", EN ? "." : ","); };
+function grava(k, s) { s = s.trim(); let v = s; if (s[0] !== "=") { const q = s.replace(/\s/g, "").replace(EN ? /,/g : /\./g, "").replace(",", "."); if (/^-?\d+(\.\d+)?%?$/.test(q)) v = q.endsWith("%") ? parseFloat(q) / 100 : parseFloat(q); } else v = EN ? s : s.replace(/(\d),(\d)/g, "$1.$2"); C[k] = {...(C[k] || {}), v}; desenha(); }
+const mexe = (dc, dl) => { const c = Math.max(0, Math.min(7, COL.indexOf(sel[0]) + dc)), l = Math.max(1, Math.min(ULT, +sel.slice(1) + dl)); sel = COL[c] + l; desenha(); $("grade")._td[sel].scrollIntoView({block: "nearest", inline: "nearest"}); };
+function abreCel(ini) { const td = $("grade")._td[sel]; if (edita) return; const i = document.createElement("input"); i.value = ini ?? bruto(sel); i.setAttribute("aria-label", sel); td.innerHTML = ""; td.appendChild(i); td._t = null; edita = i; i.focus(); if (ini == null) i.select(); const fim = ok => { if (!edita) return; edita = null; const v = i.value; i.remove(); td._t = null; ok ? grava(sel, v) : desenha(); }; i.onblur = () => fim(true); i.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") { fim(true); mexe(0, 1); $("grade").focus(); } else if (e.key === "Tab") { e.preventDefault(); fim(true); mexe(e.shiftKey ? -1 : 1, 0); $("grade").focus(); } else if (e.key === "Escape") { fim(false); $("grade").focus(); } }; }
+$("grade").addEventListener("pointerdown", e => { const td = e.target.closest("td"); if (!td || e.target.tagName === "INPUT") return; if (edita) edita.blur(); const mesma = sel === td.dataset.k; sel = td.dataset.k; desenha(); if (mesma && C[sel] && C[sel].e && e.pointerType !== "mouse") { e.preventDefault(); abreCel(); } }); $("grade").addEventListener("dblclick", e => { if (e.target.closest("td")) abreCel(); });
+$("grade").addEventListener("keydown", e => { if (edita) return; const m = {ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1]}[e.key]; if (m) { e.preventDefault(); mexe(...m); } else if (e.key === "Enter" || e.key === "F2") { e.preventDefault(); abreCel(); } else if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); grava(sel, ""); } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) { e.preventDefault(); abreCel(e.key); } });
+$("fx").onkeydown = e => { if (e.key === "Enter") { grava(sel, $("fx").value); $("grade").focus(); } else if (e.key === "Escape") { $("fx").value = bruto(sel); $("grade").focus(); } }; $("fx").onblur = () => { if ($("fx").value !== bruto(sel)) grava(sel, $("fx").value); };
+const troca = () => { desenha.novo = true; monta(); desenha(); }, cxf = $("filtros");
+function selecoes() { cxf.innerHTML = ""; escolha(cxf, T("Unidade", "Unit"), BASE.UN, un, v => { un = v; et = Math.min(et, ET[un].length - 1); selecoes(); troca(); }); const nm = ET[un].map((l, i) => T(`${i + 1}ª etapa, ${l.mat}`, `Stage ${i + 1}, ${l.mat}`)); escolha(cxf, T("Etapa", "Stage"), nm, nm[et], v => { et = nm.indexOf(v); troca(); }); cxf.lastChild.style.maxWidth = "230px"; const ls = cxf.lastChild; const b = document.createElement("button"); b.type = "button"; b.className = "limpar"; b.textContent = T("Restaurar números", "Restore numbers"); b.onclick = troca; const a = document.createElement("div"); a.className = "ate"; a.textContent = T("Dados fictícios", "Fictitious data"); cxf.append(b, a); }
+selecoes(); troca();
 </script>
 </body>
 </html>
