@@ -8,8 +8,8 @@
   "id": "/quemsoueu/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#ffd400",
-  "theme_color": "#ff4f98",
+  "background_color": "#08060c",
+  "theme_color": "#08060c",
   "icons": [
     {
       "src": "icone-192.png",
