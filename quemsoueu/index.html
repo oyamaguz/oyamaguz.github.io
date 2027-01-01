@@ -50,6 +50,7 @@ svg.letreiro text{font-family:Archivo,"Arial Narrow",Arial,sans-serif;font-weigh
 .acoes{display:grid;gap:10px;width:100%;max-width:560px;margin:0 auto}
 .acoes p{font-size:17px;line-height:1.35;text-wrap:balance;text-align:center;text-shadow:0 1px 10px #000}
 .acoes .cheio{min-height:68px;font-size:24px;box-shadow:0 0 44px rgba(255,212,0,.28)}
+.acoes .dif{background:#ff4f9a;border-color:#ff4f9a;box-shadow:0 0 44px rgba(255,79,154,.30)}#fim .acoes .cheio{font-size:20px}
 .par{display:grid;grid-template-columns:1fr 1fr;gap:10px}.par.um{grid-template-columns:1fr}
 .assina{display:block;justify-self:center;color:#cfcad8;font-size:14px;font-weight:500;text-decoration:none;padding:9px 12px 3px}.assina b{color:#fff;font-weight:800}
 @media (orientation:landscape) and (max-height:520px){#inicio,#fim{grid-template:minmax(0,1fr)/minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:22px}#inicio .caixa,#fim .caixa{height:100%}}
@@ -57,8 +58,8 @@ svg.letreiro text{font-family:Archivo,"Arial Narrow",Arial,sans-serif;font-weigh
 <main id="inicio" class="tela">
   <h1 class="caixa" id="cx-inicio" aria-label="Quem sou eu?"><svg class="letreiro" id="titulo" aria-hidden="true"></svg></h1>
   <div class="acoes">
-    <p>Sorteie, ponha o celular na testa e descubra quem você é perguntando pra mesa.</p>
-    <button class="cheio" id="sortear">Sortear meu famoso</button>
+    <p>Escolha o nível, ponha o celular na testa e descubra quem você é perguntando pra mesa.</p>
+    <div class="par"><button class="cheio" id="sortear" data-nivel="1">Fácil</button><button class="cheio dif" id="sortear2" data-nivel="2">Difícil</button></div>
     <div class="par" id="par"><button id="b-regras">Como joga</button><button id="b-chamar" hidden>Chamar a mesa</button></div>
     <a class="assina" href="https://oyamaguz.github.io/" target="_blank" rel="noopener">Feito por <b>Gustavo Oyama</b></a>
   </div>
@@ -95,7 +96,7 @@ svg.letreiro text{font-family:Archivo,"Arial Narrow",Arial,sans-serif;font-weigh
   <div class="acoes">
     <p id="era-dica" style="font-size:20px;font-weight:800"></p>
     <p id="tempo"></p>
-    <button class="cheio" id="outro">Sortear outro famoso</button>
+    <div class="par"><button class="cheio" id="outro" data-nivel="1">Outro fácil</button><button class="cheio dif" id="outro2" data-nivel="2">Outro difícil</button></div>
     <button id="volta-fim">Voltar ao início</button>
     <a class="assina" href="https://oyamaguz.github.io/" target="_blank" rel="noopener">Feito por <b>Gustavo Oyama</b></a>
   </div>
@@ -113,11 +114,12 @@ svg.letreiro text{font-family:Archivo,"Arial Narrow",Arial,sans-serif;font-weigh
 <section id="regras" class="tela folha" hidden><div>
   <h2>Como joga</h2>
   <ol>
-    <li>Toque em Sortear meu famoso e ponha o celular na testa, com a tela pra fora. Você tem 5 segundos.</li>
+    <li>Toque em Fácil ou Difícil e ponha o celular na testa, com a tela pra fora. Você tem 5 segundos.</li>
     <li>A mesa vê quem você é. Você não.</li>
     <li>Na sua vez, faça uma pergunta de sim ou não. Se ouvir sim, pergunte de novo. Se ouvir não, passe a vez.</li>
     <li>Quando achar que sabe, chute o nome. Acertou, segure o botão pra encerrar e sorteie outro.</li>
   </ol>
+  <p>Tem alguém ganhando de lavada? Essa pessoa joga no Difícil e os outros no Fácil.</p>
   <h3>Pra começar a perguntar</h3>
   <p>Eu tô vivo? Sou homem? Canto? Apareço na TV? Jogo bola? Tenho mais de 50 anos? Sou de Goiás?</p>
   <p>Embaixo do nome aparece uma ficha, pra mesa saber responder mesmo sem conhecer a pessoa.</p>
@@ -150,50 +152,135 @@ const FAMOSOS = [
 ["Pelé","O Rei do Futebol","bola","h",1940,"MG",1],
 ["Ronaldo Fenômeno","Atacante do penta em 2002","bola","h",1976,"RJ"],
 ["Ronaldinho Gaúcho","Jogador do penta em 2002, o Bruxo","bola","h",1980,"RS"],
+["Romário","Atacante do tetra em 1994, o Baixinho","bola","h",1966,"RJ"],
+["Kaká","Jogador, melhor do mundo em 2007","bola","h",1982,"DF"],
+["Zico","Jogador, ídolo do Flamengo","bola","h",1953,"RJ"],
+["Adriano Imperador","Atacante, ídolo do Flamengo","bola","h",1982,"RJ"],
 ["Marta","Jogadora de futebol, seis vezes melhor do mundo","bola","m",1986,"AL"],
+["Gabigol","Atacante do Flamengo campeão da Libertadores de 2019","bola","h",1996,"SP"],
+["Felipão","Técnico do penta em 2002","bola","h",1948,"RS"],
+["Galvão Bueno","Narrador esportivo","tv","h",1950,"RJ"],
 /* outros esportes */
 ["Ayrton Senna","Piloto, tricampeão de Fórmula 1","medalha","h",1960,"SP",1],
+["Rebeca Andrade","Ginasta, ouro na Olimpíada","medalha","m",1999,"SP"],
+["Anderson Silva","Lutador do UFC, o Spider","medalha","h",1975,"SP"],
+["Popó","Boxeador, campeão mundial","medalha","h",1975,"BA"],
 /* sertanejo e forró */
 ["Marília Mendonça","Cantora, a Rainha da Sofrência","chapeu","m",1995,"GO",1],
 ["Gusttavo Lima","Cantor sertanejo, o Embaixador","chapeu","h",1989,"MG"],
 ["Leonardo","Cantor sertanejo de “Pense em Mim”","chapeu","h",1963,"GO"],
 ["Zezé Di Camargo","Cantor sertanejo de “É o Amor”","chapeu","h",1962,"GO"],
+["Chitãozinho","Cantor, dupla com Xororó","chapeu","h",1954,"PR"],
+["Xororó","Cantor, dupla com Chitãozinho","chapeu","h",1957,"PR"],
+["Marrone","Cantor, dupla com Bruno","chapeu","h",1964,"GO"],
 ["Luan Santana","Cantor de “Meteoro”","chapeu","h",1991,"MS"],
+["Michel Teló","Cantor de “Ai Se Eu Te Pego”","chapeu","h",1981,"PR"],
 ["Ana Castela","Cantora, a Boiadeira","chapeu","m",2003,"MS"],
+["Simone Mendes","Cantora, fazia dupla com a irmã Simaria","chapeu","m",1984,"BA"],
+["Maraisa","Cantora, dupla com a gêmea Maiara","chapeu","m",1987,"MT"],
+["Amado Batista","Cantor romântico","mic","h",1951,"GO"],
+["Wesley Safadão","Cantor de forró de “Camarote”","mic","h",1988,"CE"],
+["Joelma","Cantora, ex-Banda Calypso","mic","m",1974,"PA"],
+["Chimbinha","Guitarrista, ex-Banda Calypso","mic","h",1974,"PA"],
+["Reginaldo Rossi","Cantor de “Garçom”","mic","h",1944,"PE",1],
 ["Manoel Gomes","Cantor de “Caneta Azul”","mic","h",1969,"MA"],
 /* MPB, rock, pop e rap */
 ["Roberto Carlos","Cantor, o Rei","mic","h",1941,"ES"],
+["Rita Lee","Cantora, a Rainha do Rock","mic","m",1947,"SP",1],
+["Raul Seixas","Cantor de “Maluco Beleza”","mic","h",1945,"BA",1],
 ["Tim Maia","Cantor de “Gostava Tanto de Você”","mic","h",1942,"RJ",1],
+["Cazuza","Cantor de “Exagerado”","mic","h",1958,"RJ",1],
+["Ney Matogrosso","Cantor, ex-Secos & Molhados","mic","h",1941,"MS"],
+["Sidney Magal","Cantor de “Sandra Rosa Madalena”","mic","h",1950,"RJ"],
 ["Sandy","Cantora, dupla com o irmão Junior","mic","m",1983,"SP"],
+["Supla","Cantor do cabelo loiro espetado","mic","h",1966,"SP"],
+["Latino","Cantor de “Festa no Apê”","mic","h",1973,"RJ"],
+["Kelly Key","Cantora de “Baba”","mic","m",1983,"RJ"],
 ["Anitta","Cantora de “Show das Poderosas”","mic","m",1993,"RJ"],
+["Ludmilla","Cantora de “Cheguei”","mic","m",1995,"RJ"],
 ["Pabllo Vittar","Drag queen e cantora de “K.O.”","mic","",1993,"MA"],
+["Luísa Sonza","Cantora de “Chico”","mic","m",1998,"RS"],
+["Alok","DJ de “Hear Me Now”","mic","h",1991,"GO"],
 /* axé, samba, pagode e funk */
 ["Ivete Sangalo","Cantora de axé de “Sorte Grande”","mic","m",1972,"BA"],
+["Claudia Leitte","Cantora de axé, ex-Babado Novo","mic","m",1980,"RJ"],
+["Carla Perez","Dançarina loira, ex-É o Tchan","mic","m",1977,"BA"],
+["Compadre Washington","Cantor do É o Tchan","mic","h",1961,"BA"],
 ["Zeca Pagodinho","Cantor de “Deixa a Vida Me Levar”","mic","h",1959,"RJ"],
+["Alcione","Cantora de samba, a Marrom","mic","m",1947,"MA"],
+["Belo","Cantor de pagode, ex-Soweto","mic","h",1974,"SP"],
+["Jojo Todynho","Cantora de “Que Tiro Foi Esse”","mic","m",1997,"RJ"],
+["Mr. Catra","Cantor de funk que teve 32 filhos","mic","h",1968,"RJ",1],
 ["Gretchen","Cantora de “Conga, Conga, Conga”","mic","m",1959,"RJ"],
+/* religião */
+["Padre Marcelo Rossi","Padre e cantor de “Erguei as Mãos”","mic","h",1967,"SP"],
+["Chico Xavier","Médium espírita","estrela","h",1910,"MG",1],
 /* TV */
 ["Silvio Santos","Apresentador, fundador do SBT","tv","h",1930,"RJ",1],
 ["Faustão","Apresentador, foi do “Domingão”","tv","h",1950,"SP"],
 ["Gugu Liberato","Apresentador do “Domingo Legal”","tv","h",1959,"SP",1],
+["Hebe Camargo","Apresentadora do sofá e do selinho","tv","m",1929,"SP",1],
 ["Xuxa","Apresentadora, a Rainha dos Baixinhos","tv","m",1963,"RS"],
+["Angélica","Apresentadora e cantora de “Vou de Táxi”","tv","m",1973,"SP"],
+["Eliana","Apresentadora, cantou “Os Dedinhos”","tv","m",1972,"SP"],
 ["Luciano Huck","Apresentador do “Domingão”, foi do “Caldeirão”","tv","h",1971,"SP"],
 ["Ana Maria Braga","Apresentadora do “Mais Você”","tv","m",1949,"SP"],
 ["William Bonner","Jornalista, foi do “Jornal Nacional”","tv","h",1963,"SP"],
 ["Ratinho","Apresentador do SBT","tv","h",1956,"SP"],
+["Raul Gil","Apresentador do “Pra Quem Você Tira o Chapéu”","tv","h",1938,"SP"],
+["Celso Portiolli","Apresentador do “Domingo Legal”","tv","h",1967,"PR"],
+["Rodrigo Faro","Apresentador, foi da “Hora do Faro”","tv","h",1973,"SP"],
 ["Sabrina Sato","Apresentadora, ex-BBB e ex-“Pânico”","tv","m",1981,"SP"],
+["Pedro Bial","Jornalista, foi apresentador do BBB","tv","h",1958,"RJ"],
+["Sonia Abrão","Apresentadora do “A Tarde É Sua”","tv","m",1964,"SP"],
+["Datena","Apresentador, foi do “Brasil Urgente”","tv","h",1957,"SP"],
+["Jô Soares","Humorista e entrevistador do “Programa do Jô”","tv","h",1938,"RJ",1],
+["Palmirinha","Cozinheira da TV, a vovó das receitas","tv","m",1931,"SP",1],
+["Erick Jacquin","Chef do “MasterChef Brasil”","tv","h",1964,"FR"],
+["Cid Moreira","Locutor, voz do “Jornal Nacional”","tv","h",1927,"SP",1],
+["João Kléber","Apresentador do “Teste de Fidelidade”","tv","h",1957,"SP"],
+["Drauzio Varella","Médico e escritor, aparece no “Fantástico”","tv","h",1943,"SP"],
+["Dr. Rey","Cirurgião plástico da TV","tv","h",1961,"SP"],
 /* humor */
 ["Renato Aragão","Humorista, o Didi dos Trapalhões","riso","h",1935,"CE"],
+["Mussum","Humorista dos Trapalhões","riso","h",1941,"RJ",1],
 ["Paulo Gustavo","Humorista, a Dona Hermínia","riso","h",1978,"RJ",1],
 ["Tiririca","Humorista e cantor de “Florentina”","riso","h",1965,"CE"],
+["Sérgio Mallandro","Humorista do “Glu-glu, ié-ié”","riso","h",1955,"RJ"],
+["Tatá Werneck","Humorista do “Lady Night”","riso","m",1983,"RJ"],
 ["Whindersson Nunes","Humorista e youtuber","riso","h",1995,"PI"],
 /* novela e cinema */
 ["Fernanda Montenegro","Atriz de “Central do Brasil”","claquete","m",1929,"RJ"],
+["Wagner Moura","Ator, o Capitão Nascimento","claquete","h",1976,"BA"],
+["Tony Ramos","Ator de novela, o Téo de “Mulheres Apaixonadas”","claquete","h",1948,"PR"],
+["Adriana Esteves","Atriz, a Carminha de “Avenida Brasil”","claquete","m",1969,"RJ"],
+["Grazi Massafera","Atriz, ex-BBB","claquete","m",1982,"PR"],
 ["Bruna Marquezine","Atriz, a Salete de “Mulheres Apaixonadas”","claquete","m",1995,"RJ"],
+["Regina Casé","Atriz e apresentadora do “Esquenta!”","claquete","m",1954,"RJ"],
+["Larissa Manoela","Atriz, a Maria Joaquina de “Carrossel”","claquete","m",2000,"PR"],
+["Zé do Caixão","Cineasta e personagem de filme de terror","claquete","h",1936,"SP",1],
 /* internet, BBB e moda */
 ["Virginia Fonseca","Influenciadora, dona da WePink","celular","m",1999,"US"],
+["Casimiro","Streamer, criador da CazéTV","celular","h",1993,"RJ"],
+["Carlinhos Maia","Influenciador e humorista","celular","h",1991,"AL"],
+["Gkay","Influenciadora, a da Farofa","celular","m",1992,"PB"],
 ["Luva de Pedreiro","Influenciador do “Receba!”","celular","h",2001,"BA"],
+["Luccas Neto","Youtuber de vídeo infantil","celular","h",1992,"RJ"],
+["Juliette","Cantora, campeã do BBB 21","celular","m",1989,"PB"],
+["Gil do Vigor","Economista, ex-BBB","celular","h",1991,"PE"],
+["Kleber Bambam","Campeão do primeiro BBB","celular","h",1978,"SP"],
+["Inês Brasil","Cantora do “Alô, alô, graças a Deus”","celular","m",1969,"RJ"],
+["Narcisa Tamborindeguy","Socialite do “Ai, que loucura!”","celular","m",0,"RJ"],
 ["Gisele Bündchen","Supermodelo","estrela","m",1980,"RS"],
+/* história, livros e arte */
+["Santos Dumont","Inventor do avião","livro","h",1873,"MG",1],
+["Mauricio de Sousa","Criador da Turma da Mônica","livro","h",1935,"SP"],
+["Lampião","Cangaceiro","livro","h",1898,"PE",1],
+["Tiradentes","Herói da Inconfidência Mineira","livro","h",1746,"MG",1],
 ];
+
+/* Quem está aqui cai no botão Difícil. O resto é Fácil. */
+const DIFICEIS = new Set(["Pabllo Vittar", "Manoel Gomes", "Gretchen", "Marrone", "Xororó", "Maraisa", "Amado Batista", "Sidney Magal", "Reginaldo Rossi", "Chimbinha", "Compadre Washington", "Carla Perez", "Mr. Catra", "Supla", "Latino", "Kelly Key", "Belo", "Alcione", "Ney Matogrosso", "Jojo Todynho", "Padre Marcelo Rossi", "Ratinho", "João Kléber", "Sérgio Mallandro", "Galvão Bueno", "Datena", "Celso Portiolli", "Raul Gil", "Sonia Abrão", "Pedro Bial", "Jô Soares", "Cid Moreira", "Palmirinha", "Erick Jacquin", "Drauzio Varella", "Dr. Rey", "Mussum", "Zé do Caixão", "Tony Ramos", "Adriana Esteves", "Wagner Moura", "Regina Casé", "Luva de Pedreiro", "Inês Brasil", "Narcisa Tamborindeguy", "Kleber Bambam", "Juliette", "Gil do Vigor", "Carlinhos Maia", "Luccas Neto", "Gkay", "Casimiro", "Adriano Imperador", "Felipão", "Popó", "Santos Dumont", "Lampião", "Tiradentes", "Chico Xavier", "Mauricio de Sousa"]);
 </script>
 
 <script>
@@ -518,8 +605,9 @@ function mini(nome){
 /* ---------- sorteio sem repetir no mesmo celular ---------- */
 const GUARDA = 'quemsoueu.usados';
 let usados = []; try { usados = JSON.parse(localStorage.getItem(GUARDA)) || []; } catch (e) {}
-function sorteia(){
-  let livres = FAMOSOS.filter(c => !usados.includes(c[0])); if (!livres.length) { usados = []; livres = FAMOSOS; }
+function sorteia(nivel){
+  const todos = FAMOSOS.filter(c => DIFICEIS.has(c[0]) === (nivel === 2)); let livres = todos.filter(c => !usados.includes(c[0]));
+  if (!livres.length) { usados = usados.filter(n => !todos.some(c => c[0] === n)); livres = todos; }   /* acabou o nível: recomeça só ele */
   const c = livres[Math.floor(Math.random() * livres.length)]; usados.push(c[0]); try { localStorage.setItem(GUARDA, JSON.stringify(usados)); } catch (e) {} return c;
 }
 
@@ -544,10 +632,10 @@ if (PALCO) PALCO.flash(() => { chiado(0, .045, .16, 5200, 1.2); chiado(.05, .03,
 
 /* ---------- rodada ---------- */
 const espera = ms => new Promise(r => setTimeout(r, ms));
-async function joga(){
+async function joga(nivel){
   const eu = ++rodada;
   try { som = som || new (window.AudioContext || window.webkitAudioContext)(); som.resume(); } catch (e) {}
-  acende(); carta = sorteia(); estado = 'conta'; conta = SEGUNDOS;
+  acende(); carta = sorteia(nivel); estado = 'conta'; conta = SEGUNDOS;
   $('dica').textContent = sensor ? 'Celular deitado na testa, com a tela pra fora' : 'Celular em pé na testa, com a tela pra fora'; $('ficha').textContent = '';
   mostra('jogo');
   for (; conta > 0; conta--) { if (eu !== rodada) return; if (PALCO && !simples()) PALCO.numero(conta); else palco(true); tique(conta); treme(40); await espera(1000); }
@@ -561,7 +649,7 @@ function encerra(){
   $('era').setAttribute('aria-label', carta[0]); $('era-dica').textContent = dica(carta); $('tempo').textContent = 'Você ficou ' + (m ? m + ' min ' : '') + s % 60 + ' s na testa';
   mostra('fim');
 }
-$('sortear').onclick = $('outro').onclick = joga;
+for (const b of document.querySelectorAll('[data-nivel]')) b.onclick = () => joga(+b.dataset.nivel);
 $('volta-fim').onclick = () => { if (PALCO) PALCO.cor(0); mostra('inicio'); };
 
 /* segurar, e não tocar: dedo que esbarra na testa não encerra */
