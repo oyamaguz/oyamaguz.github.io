@@ -1,7 +1,7 @@
 {
   "name": "Noite de jogos",
   "short_name": "Noite de jogos",
-  "description": "Quem sou eu?, Mímica e Senha, casal contra casal, com placar.",
+  "description": "Quem sou eu?, Mímica e Senha, com jogadores, duplas e placar.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
