@@ -64,7 +64,7 @@ svg.letreiro text{font-family:Archivo,"Arial Narrow",Arial,sans-serif;font-weigh
   <h1 class="caixa" id="cx-inicio" aria-label="Noite de jogos"><svg class="letreiro" id="sv-inicio" aria-hidden="true"></svg></h1>
   <div class="acoes">
     <button class="faixa" id="faixa" aria-label="Abrir placar"><span id="f-a"></span><b id="f-p"></b><span id="f-b"></span></button>
-    <button class="jogo j-quem" data-jogo="quem"><canvas width="16" height="16"></canvas><span>Quem sou eu?<small>Celular na testa, pergunta de sim ou não</small></span></button>
+    <button class="jogo j-quem" data-jogo="quem"><canvas width="16" height="16"></canvas><span>Quem sou eu?<small>Celular na testa, com até 3 dicas</small></span></button>
     <button class="jogo j-mimica" data-jogo="mimica"><canvas width="16" height="16"></canvas><span>Mímica<small>Imita sem falar, contra o relógio</small></span></button>
     <button class="jogo j-senha" data-jogo="senha"><canvas width="16" height="16"></canvas><span>Senha<small>Cada dica é uma palavra só</small></span></button>
     <button id="b-chamar" hidden>Mandar o link</button>
@@ -96,7 +96,7 @@ select option{background:#15111c;color:#fff}
 #alto{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:var(--mt,12px) var(--mr,16px) 0 var(--ml,16px);min-height:58px;text-shadow:0 1px 10px #000}
 #alto button{min-height:40px;padding:4px 12px;font-size:15px}
 #relogio{font-weight:900;font-size:44px;line-height:1;min-width:2.1em;text-align:right}#relogio.acaba{color:#ff5b73}
-#palco .caixa{grid-row:2;margin:0 var(--mr,16px) 0 var(--ml,16px)}#palco.quem .caixa{margin-top:var(--mt,12px)}
+#palco .caixa{grid-row:2;margin:0 var(--mr,16px) 0 var(--ml,16px)}#palco.quem:not(.racha) .caixa{margin-top:var(--mt,12px)}
 #palco footer{grid-row:3;background:#000;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 16px;padding:12px var(--mr,16px) var(--mb,12px) var(--ml,16px);min-height:80px}
 #palco.em-pe footer{grid-template-columns:auto minmax(0,1fr)}
 #mini{width:48px;height:48px;image-rendering:pixelated}
@@ -104,23 +104,33 @@ select option{background:#15111c;color:#fff}
 #ficha{font-weight:600;font-size:var(--ficha,17px);line-height:1.25;color:var(--ouro);margin-top:4px;text-wrap:balance}
 #palco.em-pe #mini{display:none}#palco.em-pe .texto{grid-column:1/-1}
 #palco.em-pe.sem-painel #mini{display:block}#palco.em-pe.sem-painel .texto{grid-column:auto}
-#palco.conta #alto,#palco.conta #encerrar,#palco.conta #juiz,#palco.conta #mini,#palco.conta #ficha,#palco.quem #alto,#palco.quem #juiz,#palco.rodada #encerrar{display:none}
+#palco.conta #alto,#palco.conta #botoes,#palco.conta #juiz,#palco.conta #mini,#palco.conta #ficha,#palco.conta #dada,#palco.quem:not(.racha) #alto,#palco.quem #juiz,#palco.rodada #botoes,#palco.rodada #dada{display:none}
+#palco.racha #parar{display:none}
+#dada{font-weight:700;font-size:var(--ficha,17px);line-height:1.25;margin-top:6px;text-wrap:balance}#dada:empty{display:none}#dada b{color:var(--ciano)}
 #palco.conta footer{grid-template-columns:minmax(0,1fr);text-align:center}
 #juiz{display:grid;grid-template-columns:1fr 1.5fr;gap:10px}#juiz button{min-height:64px;min-width:112px;font-size:20px}#palco.em-pe #juiz{grid-column:1/-1;margin-top:4px}
 #acertou{background:var(--verde);border-color:var(--verde);color:#000}#juiz button{transition:none}
-#encerrar{position:relative;border:0;background:#fff;color:#000;overflow:hidden;touch-action:none;min-width:190px}
-#palco.em-pe #encerrar{grid-column:1/-1;margin-top:4px}
-#encerrar i{position:absolute;inset:0;background:var(--ouro);transform:scaleX(0);transform-origin:left;transition:transform .15s linear}
-#encerrar.segurando i{transform:scaleX(1);transition:transform .9s linear}
-#encerrar span{position:relative}
+#botoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}#palco.em-pe #botoes{grid-column:1/-1;margin-top:4px}#botoes.um{grid-template-columns:1fr}
+.preso{position:relative;border:0;background:#fff;color:#000;overflow:hidden;touch-action:none;min-width:138px;min-height:60px;font-size:19px;transition:none}.preso:active{transform:none}
+#pede{background:var(--ciano)}
+.preso i{position:absolute;inset:0;background:var(--ouro);transform:scaleX(0);transform-origin:left;transition:transform .15s linear}
+.preso.segurando i{transform:scaleX(1);transition:transform .8s linear}
+.preso span{position:relative}.preso b{font-weight:800}
+#aviso{position:absolute;inset:0;z-index:5;background:rgba(8,6,12,.95);display:grid;align-content:center;justify-items:center;gap:14px;text-align:center;padding:24px max(24px,var(--mr,16px)) 24px max(24px,var(--ml,16px));cursor:pointer}
+#av-tit{font-weight:900;font-size:calc(var(--dica,23px)*1.05);color:var(--ciano)}
+#av-txt{font-weight:900;font-size:calc(var(--dica,23px)*1.55);line-height:1.12;text-wrap:balance;max-width:20em}
+#av-pts{font-weight:700;font-size:var(--ficha,17px);color:var(--ouro);text-wrap:balance}
+#aviso i{width:min(240px,60%);height:5px;background:#3a3446;overflow:hidden;border-radius:3px;margin-top:6px}#aviso i::after{content:"";display:block;height:100%;background:var(--ciano);transform-origin:left;animation:some 9s linear forwards}
+@keyframes some{to{transform:scaleX(0)}}
 </style>
 <section id="jogo" hidden>
   <div id="palco">
     <div id="alto"><button id="parar">Parar</button><span id="conta-pts"></span><b id="relogio"></b></div>
     <div class="caixa" id="cx-jogo"><svg class="letreiro" id="sv-jogo"></svg></div>
-    <footer><canvas id="mini" width="16" height="16"></canvas><div class="texto"><p id="dica"></p><p id="ficha"></p></div>
-      <button id="encerrar" type="button"><i></i><span id="enc-txt">Segure pra encerrar</span></button>
+    <footer><canvas id="mini" width="16" height="16"></canvas><div class="texto"><p id="dica"></p><p id="ficha"></p><p id="dada"></p></div>
+      <div id="botoes"><button id="pede" class="preso" type="button"><i></i><span><b></b><small></small></span></button><button id="encerrar" class="preso" type="button"><i></i><span><b>Encerrar</b><small>segure</small></span></button></div>
       <div id="juiz"><button id="pular">Pular</button><button id="acertou">Acertou</button></div></footer>
+    <div id="aviso" hidden><p id="av-tit"></p><p id="av-txt"></p><p id="av-pts"></p><i></i></div>
   </div>
 </section>
 
@@ -357,6 +367,133 @@ const MIMICA_DIFICIL = [
 const SENHA_FACIL = ["Praia","Chuva","Sorvete","Geladeira","Futebol","Cachorro","Escola","Café","Dinheiro","Casamento","Bolo","Carnaval","Avião","Celular","Médico","Hospital","Sapato","Janela","Cama","Livro","Música","Violão","Pizza","Cerveja","Churrasco","Banana","Laranja","Leite","Queijo","Pão","Arroz","Feijão","Frango","Peixe","Sol","Lua","Estrela","Fogo","Gelo","Água","Rio","Mar","Montanha","Fazenda","Cavalo","Vaca","Galinha","Gato","Leão","Elefante","Macaco","Cobra","Abelha","Flor","Árvore","Jardim","Cozinha","Banheiro","Espelho","Relógio","Óculos","Chapéu","Camisa","Vestido","Anel","Perfume","Sabonete","Toalha","Tesoura","Faca","Garfo","Prato","Copo","Garrafa","Chave","Porta","Carro","Moto","Ônibus","Bicicleta","Estrada","Ponte","Polícia","Bombeiro","Professor","Padre","Igreja","Natal","Aniversário","Presente","Brinquedo","Boneca","Bola","Piscina","Cinema","Televisão","Novela","Computador","Internet","Beijo","Abraço","Bebê","Avó","Pastel","Pamonha","Mochila","Travesseiro","Chocolate","Dentista","Vassoura"];
 const SENHA_DIFICIL = ["Saudade","Justiça","Silêncio","Orgulho","Herança","Coragem","Fofoca","Preguiça","Destino","Milagre","Vergonha","Equilíbrio","Vizinho","Promessa","Segredo","Ciúme","Inveja","Paciência","Liberdade","Mentira","Traição","Perdão","Vingança","Sorte","Azar","Medo","Sonho","Pesadelo","Memória","Futuro","Passado","Greve","Imposto","Multa","Dívida","Promoção","Demissão","Aposentadoria","Férias","Feriado","Reunião","Entrevista","Concurso","Vestibular","Diploma","Contrato","Assinatura","Garantia","Atraso","Engarrafamento","Buzina","Pedágio","Seguro","Mudança","Aluguel","Condomínio","Goteira","Faxina","Ferrugem","Poeira","Mofo","Fumaça","Sombra","Neblina","Enchente","Terremoto","Vulcão","Deserto","Fronteira","Ilha","Labirinto","Bússola","Tesouro","Fantasma","Profecia","Enigma","Charada","Plateia","Ensaio","Palhaço","Fantasia","Máscara","Disfarce","Suspeito","Testemunha","Coceira","Soluço","Cócegas","Ronco","Insônia","Ressaca","Dieta","Tatuagem","Cicatriz","Vacina","Anestesia","Gêmeos","Sogra","Madrinha","Vaquinha","Troco","Gorjeta","Fiado","Pechincha","Leilão","Trapaça","Sotaque","Apelido","Rascunho","Plantão"];
 </script>
+<script>
+/* ==================== DICAS DO QUEM SOU EU? ====================
+   Três por famoso, da mais geral pra mais apertada. A mesa lê em voz alta pra quem tá com o celular na testa. */
+const DICAS = {
+"Neymar": ["Você é do esporte e nasceu nos anos 90.","Você começou num time do litoral e depois foi pra Europa.","Você já ganhou ouro olímpico batendo o último pênalti."],
+"Vini Jr.": ["Você é do esporte e nasceu no ano 2000.","Você saiu de um time de massa do Rio direto pra Espanha.","Você ficou em segundo numa premiação de melhor do mundo, e deu polêmica."],
+"Pelé": ["Você é do esporte e nasceu em Minas.","Você já foi ministro e já fez filme.","Você terminou a carreira jogando nos Estados Unidos."],
+"Ronaldo Fenômeno": ["Você é do esporte e nasceu no Rio.","Você jogou na Espanha e na Itália.","Você já foi dono de time de futebol."],
+"Ronaldinho Gaúcho": ["Você é do esporte e nasceu no Sul.","Você já foi eleito o melhor do mundo.","Você já foi aplaudido de pé pela torcida do time rival."],
+"Romário": ["Você é do esporte e nasceu no Rio.","Você jogou em três dos quatro times grandes do Rio.","Pelas suas contas, você passou dos mil gols."],
+"Kaká": ["Você é do esporte e nasceu nos anos 80.","Você fez muito sucesso em Milão.","Seu apelido veio do irmão mais novo, que não conseguia falar seu nome."],
+"Zico": ["Você é do esporte e nasceu nos anos 50.","Você virou estátua no Japão.","Você nunca ganhou uma Copa, mas é ídolo da maior torcida do Brasil."],
+"Marta": ["Você é do esporte e nasceu no Nordeste.","Você jogou muitos anos na Suécia.","Você fez gol em cinco Copas do Mundo diferentes."],
+"Gabigol": ["Você é do esporte e nasceu nos anos 90.","Você saiu da base do Santos e passou rápido pela Itália.","Você virou uma final de Libertadores nos últimos minutos."],
+"Ayrton Senna": ["Você é do esporte, mas não do futebol.","Você nasceu em São Paulo e correu o mundo.","Todo mundo tinha medo de te enfrentar quando chovia."],
+"Anderson Silva": ["Você é do esporte, mas não do futebol.","Você ganhou a vida batendo nos outros.","Você quebrou a perna ao vivo, no meio de uma luta."],
+"Rebeca Andrade": ["Você é do esporte, mas não do futebol.","Você nasceu em Guarulhos e já operou o joelho três vezes.","Duas adversárias americanas já se curvaram pra você no pódio."],
+"Marília Mendonça": ["Você é da música e nasceu em Goiás.","Você começou compondo pra outros artistas.","Você bateu recorde de audiência numa live em 2020."],
+"Gusttavo Lima": ["Você é da música e nasceu em Minas.","Seu nome artístico não é o seu nome de verdade.","Uma música sua estourou até na Europa, em 2012."],
+"Leonardo": ["Você é da música e nasceu em Goiás.","Você trabalhou em plantação de tomate antes da fama.","Você começou em dupla com o irmão e tem filho cantor."],
+"Zezé Di Camargo": ["Você é da música e nasceu em Goiás.","A história da sua família virou filme.","Seu pai gastava dinheiro em ficha de telefone pra pedir sua música na rádio."],
+"Luan Santana": ["Você é da música e nasceu nos anos 90.","Você ficou famoso ainda adolescente.","Seu primeiro grande sucesso tem nome de coisa que cai do céu."],
+"Ana Castela": ["Você é da música e nasceu depois do ano 2000.","Você cresceu na fronteira com o Paraguai.","Você largou a faculdade de odontologia pra cantar."],
+"Michel Teló": ["Você é da música e nasceu no Paraná.","Você cantou num grupo antes da carreira solo.","Jogador famoso já comemorou gol na Europa com a sua dancinha."],
+"Simone Mendes": ["Você é da música e nasceu na Bahia.","Você começou fazendo vocal de apoio pra outro cantor.","Você ficou famosa em dupla e hoje canta sozinha."],
+"Chitãozinho": ["Você é da música e nasceu no Paraná.","Você canta em dupla há mais de 50 anos.","Seu nome artístico veio de um passarinho."],
+"Wesley Safadão": ["Você é da música e nasceu no Ceará.","Você começou numa banda da própria família.","Você já teve cabelão comprido, e cortar virou notícia."],
+"Joelma": ["Você é da música e nasceu no Pará.","Você ficou famosa numa banda com o ex-marido.","Ninguém te imagina no palco sem bota e sem bater o cabelo."],
+"Roberto Carlos": ["Você é da música e nasceu nos anos 40.","Todo fim de ano você aparece na TV.","Tem uma cor que você não usa de jeito nenhum."],
+"Ivete Sangalo": ["Você é da música e nasceu na Bahia.","Você saiu de uma banda pra seguir carreira solo.","Você já encheu o Maracanã e gravou DVD lá."],
+"Anitta": ["Você é da música e nasceu nos anos 90.","Seu nome artístico veio de uma minissérie.","Você já chegou ao primeiro lugar do mundo no Spotify."],
+"Sandy": ["Você é da música e nasceu nos anos 80.","Você canta desde criança.","Seu pai também é cantor famoso."],
+"Zeca Pagodinho": ["Você é da música e nasceu no Rio.","Sua madrinha na música também foi muito famosa.","Você já trocou de marca de cerveja e deu uma confusão danada."],
+"Tim Maia": ["Você é da música e nasceu no Rio.","Você morou nos Estados Unidos quando era jovem.","Você ficou conhecido por faltar nos próprios shows."],
+"Claudia Leitte": ["Você é da música e bomba no Carnaval.","Você nasceu no estado do Rio, mas foi criada na Bahia.","Você cantou na abertura de uma Copa com dois artistas gringos."],
+"Ludmilla": ["Você é da música e nasceu no estado do Rio.","Seu primeiro nome artístico homenageava uma cantora americana.","Você mudou de estilo num projeto e lotou estádio cantando pagode."],
+"Luísa Sonza": ["Você é da música e nasceu no Rio Grande do Sul.","Você canta em banda desde criança.","Você já foi casada com um humorista famoso."],
+"Raul Seixas": ["Você é da música e nasceu na Bahia.","Você compôs várias músicas com um escritor famoso.","Até hoje gritam seu nome no show dos outros."],
+"Rita Lee": ["Você é da música e nasceu em São Paulo.","Você começou numa banda dos anos 60.","Seu cabelo vermelho era marca registrada."],
+"Alok": ["Você é da música, mas não canta.","Seus pais trabalham com a mesma coisa que você.","Você virou personagem de um jogo de celular."],
+"Cazuza": ["Você é da música e nasceu no Rio.","Você começou numa banda e depois seguiu sozinho.","Sua mãe escreveu um livro sobre você, e sua vida virou filme."],
+"Silvio Santos": ["Você é da TV e nasceu no Rio.","Você começou vendendo coisa na rua.","Você já tentou ser presidente do Brasil."],
+"Faustão": ["Você é da TV e nasceu no interior de São Paulo.","Você começou como repórter de esporte.","A noite de pizza na sua casa era famosa entre os artistas."],
+"Gugu Liberato": ["Você é da TV e nasceu em São Paulo.","Você começou novinho, mandando carta com ideia pra um apresentador.","Você lançou grupos de garotos que viraram febre."],
+"Xuxa": ["Você é da TV e nasceu no Sul.","Você começou como modelo.","Você também fez muito sucesso na TV da Argentina."],
+"Ana Maria Braga": ["Você é da TV e nasceu no interior de São Paulo.","Você trabalha de manhã.","Seu colega de trabalho mais famoso não era gente."],
+"Luciano Huck": ["Você é da TV e nasceu em São Paulo.","Você é casado com uma apresentadora.","Você já reformou muito carro velho e casa dos outros."],
+"William Bonner": ["Você é da TV e é jornalista.","Você se formou em publicidade.","Você já foi casado com uma colega de bancada."],
+"Sabrina Sato": ["Você é da TV e nasceu no interior de São Paulo.","Você ficou famosa num reality show.","Você já foi rainha de bateria no Rio e em São Paulo."],
+"Eliana": ["Você é da TV e nasceu em São Paulo.","Você começou em programa infantil.","Sua música mais famosa se canta mexendo a mão."],
+"Angélica": ["Você é da TV e nasceu em São Paulo.","Você é famosa desde criança.","Você tem uma pinta que virou marca registrada."],
+"Rodrigo Faro": ["Você é da TV e nasceu em São Paulo.","Você já fez parte de um grupo musical de garotos.","Você se fantasiava de cantora famosa pra dançar na TV."],
+"Hebe Camargo": ["Você é da TV e nasceu no interior de São Paulo.","Você começou cantando no rádio.","Todo artista queria sentar do seu lado."],
+"Renato Aragão": ["Você é do humor e nasceu no Ceará.","Você é formado em Direito.","Você passou muitos anos pedindo doação na TV."],
+"Paulo Gustavo": ["Você é do humor e nasceu em Niterói.","Você estourou no teatro antes do cinema.","Seu personagem mais famoso foi inspirado na sua mãe."],
+"Tiririca": ["Você é do humor e nasceu no Ceará.","Você começou no circo.","Mais de um milhão de pessoas já votaram em você."],
+"Whindersson Nunes": ["Você é do humor e nasceu no Nordeste.","Você ficou famoso gravando vídeo no quarto.","Você já lutou boxe com um campeão mundial."],
+"Tatá Werneck": ["Você é do humor e nasceu no Rio.","Você começou na MTV.","Você entrevista os outros e improvisa falando rápido demais."],
+"Fernanda Montenegro": ["Você é de teatro, novela e cinema.","Sua filha trabalha com a mesma coisa que você.","Você já concorreu ao Oscar."],
+"Bruna Marquezine": ["Você é de novela e nasceu nos anos 90.","Você é famosa desde criança.","Você já fez filme de super-herói em Hollywood."],
+"Grazi Massafera": ["Você é de novela e nasceu no Paraná.","Você foi miss antes da fama.","Você ficou em segundo num reality e se deu melhor que muita campeã."],
+"Larissa Manoela": ["Você é de novela e nasceu no Paraná.","Você é famosa desde criança.","Você já fez duas irmãs gêmeas na mesma novela."],
+"Virginia Fonseca": ["Você é da internet e nasceu nos anos 90.","Você nasceu nos Estados Unidos e cresceu em Minas.","Você vende maquiagem em live e bate recorde."],
+"Gisele Bündchen": ["Você é da moda e nasceu no Sul.","Você tem uma irmã gêmea.","Você desfilou na abertura de uma Olimpíada."],
+
+"Pabllo Vittar": ["Você é da música e nasceu no Nordeste.","Você morou em Uberlândia antes da fama.","Você já cantou no Coachella, um festival gigante dos Estados Unidos."],
+"Manoel Gomes": ["Você é da música e nasceu no Maranhão.","Você trabalhava de vigilante até 2019.","Uma música sua grudou na cabeça do Brasil inteiro."],
+"Gretchen": ["Você é da música e nasceu no Rio.","Você já se casou mais de dez vezes.","Você apareceu num clipe da Katy Perry."],
+"Marrone": ["Você é da música e nasceu no sul de Goiás.","Você canta em dupla e toca sanfona.","Seu nome artístico parece o de uma cor."],
+"Xororó": ["Você é da música e nasceu no Paraná.","Você canta em dupla com o irmão.","Você já é avô, e seus filhos também foram uma dupla de sucesso."],
+"Maraisa": ["Você é da música e nasceu no Mato Grosso.","Você canta em dupla com alguém da família.","Até hoje tem gente que te confunde com a outra."],
+"Amado Batista": ["Você é da música e nasceu em Goiás.","Você tinha loja de discos antes da fama.","Você vendeu milhões cantando amor sofrido, sem ser sertanejo de dupla."],
+"Sidney Magal": ["Você é da música e nasceu no Rio.","Você estourou nos anos 70 com jeito de cigano.","Sua história de amor virou filme em 2024."],
+"Reginaldo Rossi": ["Você é da música e nasceu em Pernambuco.","Você começou na época da Jovem Guarda.","Você virou rei cantando dor de chifre."],
+"Chimbinha": ["Você é da música, mas não é quem canta.","Você é do Pará.","Sua mecha loira ficou tão famosa quanto o seu instrumento."],
+"Compadre Washington": ["Você é da música e nasceu na Bahia.","Nos anos 90 você fez sucesso mais falando do que cantando.","Você voltou à moda num comercial de site de vendas."],
+"Carla Perez": ["Você ficou famosa dançando.","Você nasceu na Bahia e estourou nos anos 90.","Você é casada com um cantor de pagode baiano."],
+"Mr. Catra": ["Você é da música e nasceu no Rio.","Sua voz rouca era inconfundível.","Com os seus filhos dava pra montar quase três times de futebol."],
+"Supla": ["Você é da música e nasceu em São Paulo.","Seus pais são políticos conhecidos.","Você mistura inglês no meio da frase o tempo todo."],
+"Latino": ["Você é da música e nasceu no Rio.","Você é conhecido por fazer versão de música gringa.","Você já teve um macaco de estimação famoso."],
+"Kelly Key": ["Você é da música e nasceu no Rio.","Você estourou no começo dos anos 2000.","Seu maior sucesso é um fora bem dado."],
+"Belo": ["Você é da música e nasceu em São Paulo.","Você saiu de um grupo de pagode pra seguir sozinho.","Você já pintou o cabelo de loiro e ficou marcado por isso."],
+"Alcione": ["Você é da música e nasceu no Maranhão.","Você também toca trompete.","Você é apaixonada pela Mangueira."],
+"Ney Matogrosso": ["Você é da música e nasceu nos anos 40.","Você começou numa banda que cantava de cara pintada.","Sua voz é tão aguda que muita gente achava que era de mulher."],
+"Jojo Todynho": ["Você é da música e nasceu no Rio.","Você já ganhou um reality show.","Seu nome artístico lembra bebida de criança."],
+"Padre Marcelo Rossi": ["Você canta, mas essa não é a sua profissão.","Você é formado em educação física.","Você junta multidão, e ninguém vai pra beber."],
+"Ratinho": ["Você é da TV e cresceu no Paraná.","Você já foi deputado.","Você ficou famoso com teste de DNA ao vivo."],
+"João Kléber": ["Você é da TV e nasceu em São Paulo.","Você também fez sucesso em Portugal.","Seu programa já acabou com muito namoro."],
+"Sérgio Mallandro": ["Você é do humor e nasceu no Rio.","Você apresentou programa infantil nos anos 80.","Você adora uma pegadinha."],
+"Galvão Bueno": ["Você é da TV e do esporte, mas não joga.","Você trabalhou em mais de dez Copas.","Na Copa de 2010, o mundo inteiro pediu pra você ficar quieto."],
+"Datena": ["Você é da TV e nasceu no interior de São Paulo.","Você começou no jornalismo esportivo.","Você passava a tarde falando de crime e pedindo imagem do helicóptero."],
+"Celso Portiolli": ["Você é da TV e nasceu no Paraná.","Você entrou na TV mandando ideia de pegadinha.","Você comandou gincana de escola na televisão."],
+"Raul Gil": ["Você é da TV e nasceu nos anos 30.","Você já revelou um monte de cantor mirim.","No seu programa, famoso dizia de quem gostava e de quem não gostava."],
+"Sonia Abrão": ["Você é da TV e é jornalista.","Você vive de comentar a vida dos outros.","Seu programa é à tarde, e você não perde um paredão."],
+"Pedro Bial": ["Você é da TV e é jornalista.","Você cobriu a queda do Muro de Berlim.","Você fazia discurso antes de mandar alguém embora."],
+"Jô Soares": ["Você é da TV e do humor.","Você também escreveu livro de detetive.","Você recebia gente de madrugada, com uma caneca na mesa."],
+"Cid Moreira": ["Você é da TV e nasceu no interior de São Paulo.","Sua voz é uma das mais famosas do Brasil.","Você gravou a Bíblia inteira em áudio."],
+"Palmirinha": ["Você é da TV e nasceu no interior de São Paulo.","Você só ficou famosa depois dos 60 anos.","Seu ajudante no programa era um boneco."],
+"Erick Jacquin": ["Você é da TV e não nasceu no Brasil.","Você trabalha com comida.","Seu sotaque é tão famoso quanto as suas broncas."],
+"Drauzio Varella": ["Você é da TV, mas essa não é a sua profissão.","Você já escreveu sobre a vida dentro de um presídio.","Você já ajudou muita gente a tentar parar de fumar."],
+"Dr. Rey": ["Você é da TV, mas tem outra profissão.","Você ficou famoso primeiro nos Estados Unidos.","Você mudava o corpo dos outros na televisão."],
+"Mussum": ["Você é do humor e nasceu no Rio.","Você também era sambista.","Seu jeito de falar é imitado até hoje."],
+"Zé do Caixão": ["Você é do cinema e nasceu em São Paulo.","Seu personagem é mais famoso que o seu nome de verdade.","Seus filmes davam medo, e a sua unha também."],
+"Tony Ramos": ["Você é de novela e nasceu no Paraná.","Você já fez dois irmãos gêmeos na mesma novela.","Você fez muito comercial de carne."],
+"Adriana Esteves": ["Você é de novela e nasceu no Rio.","Você é casada com um ator.","Seu papel mais famoso é de vilã."],
+"Wagner Moura": ["Você é do cinema e nasceu na Bahia.","Você já fez papel de traficante falando espanhol.","Você já cantou num show em homenagem à Legião Urbana."],
+"Regina Casé": ["Você é da TV e nasceu no Rio.","Você faz novela e também apresenta programa.","Você botava todo mundo pra sambar no domingo."],
+"Luva de Pedreiro": ["Você é da internet e nasceu na Bahia.","Você ficou famoso num campinho de terra.","Você comemora gol gritando uma palavra só."],
+"Inês Brasil": ["Você é da música e da internet.","Você ficou famosa com um vídeo de inscrição pro BBB.","Você mistura bênção com rebolado."],
+"Narcisa Tamborindeguy": ["Você é da alta sociedade do Rio.","Você participou de um reality só com mulheres ricas.","Você mora do lado do Copacabana Palace e adora uma festa."],
+"Kleber Bambam": ["Você é de reality show e nasceu em São Paulo.","Você vive de academia e de músculo.","Sua melhor companhia na casa era uma boneca."],
+"Juliette": ["Você é de reality show e nasceu na Paraíba.","Você é formada em Direito e trabalhava com maquiagem.","Você ganhou com 90% dos votos."],
+"Gil do Vigor": ["Você é de reality show e nasceu em Pernambuco.","Você foi estudar nos Estados Unidos.","Você entende de dinheiro e comemora pulando e gritando."],
+"Carlinhos Maia": ["Você é da internet e nasceu em Alagoas.","Você ficou famoso mostrando os vizinhos.","Você criou o seu próprio reality."],
+"Luccas Neto": ["Você é da internet e nasceu no Rio.","Seu irmão também é muito famoso na internet.","Você já entrou numa banheira cheia de creme de avelã."],
+"Gkay": ["Você é da internet e nasceu na Paraíba.","Você também faz filme e série de comédia.","Seu aniversário dura dias e vira notícia."],
+"Casimiro": ["Você é da internet e nasceu no Rio.","Você ficou famoso reagindo a vídeo dos outros.","Você é vascaíno e transmite Copa do Mundo."],
+"Adriano Imperador": ["Você é do esporte e nasceu no Rio.","Você fez muito gol na Itália.","Você largou tudo no auge e voltou pra comunidade onde cresceu."],
+"Felipão": ["Você é do esporte e nasceu no Sul.","Você já comandou a seleção de outro país.","Você viveu a maior alegria e a maior vergonha do futebol brasileiro."],
+"Popó": ["Você é do esporte, mas não do futebol.","Você nasceu em Salvador.","Você já lutou com ex-BBB e com youtuber."],
+"Santos Dumont": ["Você é da história do Brasil e nasceu em Minas.","Você morou em Paris.","Você usava um chapéu meio amassado e não tinha medo de altura."],
+"Lampião": ["Você é da história do Brasil e nasceu no Nordeste.","Você andava em bando.","Você usava óculos e um chapéu cheio de enfeite."],
+"Tiradentes": ["Você é da história do Brasil e nasceu em Minas.","Você não viveu pra ver o Brasil independente.","Seu apelido veio de um dos seus trabalhos."],
+"Chico Xavier": ["Você é ligado à religião e nasceu em Minas.","Você escreveu mais de 400 livros.","Você dizia que os livros não eram seus."],
+"Mauricio de Sousa": ["Toda criança brasileira conhece o seu trabalho.","Você já foi repórter policial.","Você usou os próprios filhos de inspiração."],
+};
+</script>
 
 <script>
 /* ==================== PALCO 3D ====================
@@ -584,7 +721,7 @@ function pinta(t, dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, LW, LH); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   const u = PF.u; gl.useProgram(PF.p); [[tI, u.tI], [FN.t, u.tN], [FB.t, u.tB]].forEach(([x, l], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); gl.uniform1i(l, i); });
   const fase = S.modo === 1 ? lim(t - S.nIni) : 0, pulo = Math.floor(t * 1.6) % 2;
-  for (const [k, x] of Object.entries({ T: t % 600, H0: S.hz, Y0: S.y0, cel: S.cel, bri, fase, idade: S.modo === 2 ? Math.max(0, id - .14) : S.modo === 4 ? t - S.tP : 9, clar, modo: S.modo >= 3 ? 2 : S.modo, rel: S.modo === 4 ? S.rel : 1 })) if (u[k]) gl.uniform1f(u[k], x);
+  for (const [k, x] of Object.entries({ T: t % 600, H0: S.hz, Y0: S.y0, cel: S.cel, bri, fase, idade: S.modo === 2 ? Math.max(0, id - .14) : S.modo === 4 ? t - S.tP : 9, clar, modo: S.modo >= 3 ? 2 : S.modo, rel: S.modo === 4 || S.modo === 2 ? S.rel : 1 })) if (u[k]) gl.uniform1f(u[k], x);
   gl.uniform3fv(u.A, P[0]); gl.uniform3fv(u.B, P[1]); gl.uniform3fv(u.C, P[2]); gl.uniform2f(u.uK, S.x0 + S.W / 2, S.y0 + S.comp.alto * .5);
   const li = S.icone >= 0 ? lim((id - (S.modo >= 3 ? .05 : .7)) / .5) : 0; gl.uniform4f(u.I, Math.max(0, S.icone), Math.round((S.x0 + S.W / 2) / S.cel) - 8, S.iy + (li >= 1 && !CALMO ? pulo : 0), li); gl.uniform4f(u.J, 16 * ORDEM.length, 0, 0, 0);
   cheia(PF); soltos(tras); pintaLetras(L, t, P, C, bri, clar * .6 + Math.min(.22, luzF * .10));
@@ -634,9 +771,9 @@ const TIPO = { p: ['Profissão', 'maleta'], b: ['Bicho', 'pata'], c: ['Coisa', '
 const mim = nivel => ([t, art, tp]) => ({ t, d: 'Eu sou ' + art + ' ' + (art.startsWith('u') && t !== 'DJ' ? t[0].toLowerCase() + t.slice(1) : t), f: TIPO[tp][0], i: TIPO[tp][1], nivel });
 const sen = nivel => t => ({ t, d: 'Dica de uma palavra só', f: 'Não vale parte da senha, tradução nem gesto', i: null, nivel });
 const JOGOS = {
-  quem: { nome: 'Quem sou eu?', cor: 0, desenho: 'interroga', curto: 'Um do casal põe o celular na testa. Os outros respondem só sim ou não.', vale: ['vale 1 ponto', 'vale 2 pontos'],
-    cartas: FAMOSOS.map(c => ({ t: c[0], d: liso(c[1]), f: ficha(c), i: c[2], nivel: DIFICEIS.has(c[0]) ? 2 : 1 })),
-    regras: ['Um do casal da vez toca em Fácil ou Difícil e põe o celular na testa, com a tela pra fora. São 5 segundos.', 'Faz perguntas de sim ou não. Os outros três leem a ficha embaixo do nome e respondem.', 'Descobriu quem é, segura o botão pra encerrar e marca que acertou.', 'Desistiu? Segura o botão também e marca que não acertou.'] },
+  quem: { nome: 'Quem sou eu?', cor: 0, desenho: 'interroga', curto: 'Um do casal põe o celular na testa. Travou, pode pedir até 3 dicas.', vale: ['até 4 pontos', 'até 8 pontos'],
+    cartas: FAMOSOS.map(c => ({ t: c[0], d: liso(c[1]), f: ficha(c), i: c[2], x: DICAS[c[0]].map(liso), nivel: DIFICEIS.has(c[0]) ? 2 : 1 })),
+    regras: ['Um do casal da vez toca em Fácil ou Difícil e põe o celular na testa, com a tela pra fora. São 5 segundos.', 'Faz perguntas de sim ou não. Os outros três leem a ficha embaixo do nome e respondem.', 'Travou? Quem tá com o celular pede uma dica. Alguém da mesa segura o botão Dica e lê em voz alta. São 3 no máximo.', 'Sem dica vale 4 pontos, e cada dica tira 1. No Difícil é tudo em dobro.', 'Depois da terceira dica é um chute só, em 30 segundos. Errou, não ganha nada.', 'Descobriu ou desistiu, segura Encerrar e marca se acertou.'] },
   mimica: { nome: 'Mímica', cor: 1, desenho: 'boneco', tempos: [60, 90, 120], padrao: 90, curto: 'Alguém do outro casal é o juiz: segura o celular do lado de quem faz a mímica.', vale: ['1 ponto cada', '2 pontos cada'], prepara: 'Só o juiz e quem faz a mímica olham a tela',
     cartas: [...MIMICA_FACIL.map(mim(1)), ...MIMICA_DIFICIL.map(mim(2))],
     regras: ['Um do casal da vez faz a mímica e o outro adivinha.', 'Alguém do outro casal é o juiz: segura o celular e fica do lado de quem faz a mímica, pra só os dois verem a palavra.', 'Não vale falar, fazer som nem apontar pra coisa de verdade.', 'Acertou, o juiz toca em Acertou e já vem a próxima. Travou, toca em Pular.', 'Vale o máximo de acertos até o tempo acabar.'] },
@@ -680,7 +817,7 @@ function palco(mesma){
   Q.style.width = w + 'px'; Q.style.height = h + 'px'; Q.style.transform = `translate(${(W - w) / 2}px,${(H - h) / 2}px) rotate(${giro}deg)`;
   const s = sonda(), lados = [s.t, s.r, s.d, s.l], k = giro / 90;
   ['--mt','--mr','--mb','--ml'].forEach((v, i) => Q.style.setProperty(v, (i % 2 ? 16 : 12) + lados[(i + k) % 4] + 'px'));
-  for (const c of ['conta', 'quem', 'rodada']) Q.classList.toggle(c, estado === c); Q.classList.toggle('em-pe', w < h);
+  for (const c of ['conta', 'quem', 'rodada']) Q.classList.toggle(c, estado === c); Q.classList.toggle('racha', estado === 'quem' && D.racha); Q.classList.toggle('em-pe', w < h);
   const m = Math.min(w, h); Q.style.setProperty('--dica', Math.max(20, Math.min(34, m * .066)) + 'px'); Q.style.setProperty('--ficha', Math.max(16, Math.min(25, m * .049)) + 'px');
   const nome = estado === 'conta' ? String(conta) : carta.t, ic = estado === 'conta' ? null : carta.i;
   if (ok) { const pn = PALCO.cena(estado === 'conta' ? 1 : estado === 'quem' ? 2 : 4, nome, caixa($('cx-jogo'), w, h, true), { giro, mesma, icone: ic }); Q.classList.toggle('sem-painel', !pn && estado !== 'conta' && !!ic); }
@@ -723,6 +860,7 @@ const S = {
   vai: () => { nota(523, 0, .18, .28); nota(1047, .09, .32, .28); chiado(0, .25, .2, 5000, .5); },
   certo: () => { nota(784, 0, .14, .28); nota(1175, .08, .26, .28); },
   passa: () => nota(220, 0, .16, .22, 'square', 150),
+  dica: () => { nota(880, 0, .16, .26); nota(1320, .11, .16, .26); nota(1760, .22, .5, .22); },
   pressa: () => { nota(988, 0, .07, .2, 'square'); },
   fim: () => { nota(196, 0, .5, .32, 'sawtooth', 120); nota(147, .02, .6, .28, 'square', 90); },
   palma: () => [523, 659, 784, 1047, 1319].forEach((h, i) => nota(h, i * .08, .35, .18)),
@@ -743,12 +881,12 @@ async function comeca(nivel){
   if (jogo === 'quem') {
     carta = sorteia(nivel); $('dica').textContent = sensor ? 'Celular deitado na testa, com a tela pra fora' : 'Celular em pé na testa, com a tela pra fora';
     if (!await contagem(5, eu)) return;
-    estado = 'quem'; comeco = Date.now(); $('dica').textContent = carta.d; $('ficha').textContent = carta.f; $('enc-txt').textContent = 'Segure pra encerrar'; pixel($('mini'), carta.i, '#fff', '#ffd400');
+    estado = 'quem'; comeco = Date.now(); $('dica').textContent = carta.d; $('ficha').textContent = carta.f; zeraDicas(); pixel($('mini'), carta.i, '#fff', '#ffd400');
     if (PALCO) { PALCO.cor(Math.floor(Math.random() * PALCO.n)); PALCO.tempo(1); } palco(); S.tchan(); treme([120, 60, 220]); return;
   }
   R = { nivel, lista: [], total: Number(tempos[jogo] || J.padrao) }; $('dica').textContent = J.prepara;
   if (!await contagem(3, eu)) return;
-  estado = 'rodada'; ultS = -1; if (PALCO) PALCO.cor(J.cor); R.fim = Date.now() + R.total * 1000; proxima(); marca(); clearInterval(cron); cron = setInterval(marca, 100); S.vai(); treme(120);
+  estado = 'rodada'; ultS = -1; if (PALCO) PALCO.cor(J.cor); proxima(); corre(R.total, R.total > 45 ? 10 : 5, () => termina('tempo')); S.vai(); treme(120);
 }
 function proxima(){ carta = sorteia(R.nivel); $('dica').textContent = carta.d; $('ficha').textContent = carta.f; pixel($('mini'), carta.i, '#fff', '#ffd400'); quantos(); palco(); }
 function quantos(){ const n = R.lista.filter(x => x.ok).length, q = JOGOS[jogo].qtd; $('conta-pts').textContent = q ? 'Senha ' + Math.min(q, R.lista.length + 1) + ' de ' + q : n + (n === 1 ? ' acerto' : ' acertos'); }
@@ -758,14 +896,17 @@ function responde(ok){
   if (JOGOS[jogo].qtd && R.lista.length >= JOGOS[jogo].qtd) return termina('todas');
   proxima(); if (ok && PALCO) PALCO.pulso();
 }
+let T = null;
+function corre(seg, aperto, acabou){ T = { fim: Date.now() + seg * 1000, seg, aperto, acabou }; ultS = -1; clearInterval(cron); cron = setInterval(marca, 100); marca(); }
+function corta(){ T = null; clearInterval(cron); if (PALCO) PALCO.tempo(1); }
 function marca(){
-  if (estado !== 'rodada') return; const falta = Math.max(0, R.fim - Date.now()), s = Math.ceil(falta / 1000), aperto = R.total > 45 ? 10 : 5;
-  if (PALCO) PALCO.tempo(falta / (R.total * 1000));
-  if (s !== ultS) { ultS = s; $('relogio').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); $('relogio').classList.toggle('acaba', s <= aperto); if (s === aperto && PALCO) PALCO.cor(4); if (s <= aperto && s > 0) { S.pressa(); treme(25); } }
-  if (!falta) termina('tempo');
+  if (!T) return; const falta = Math.max(0, T.fim - Date.now()), s = Math.ceil(falta / 1000);
+  if (PALCO) PALCO.tempo(falta / (T.seg * 1000));
+  if (s !== ultS) { ultS = s; $('relogio').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); $('relogio').classList.toggle('acaba', s <= T.aperto); if (s === T.aperto && PALCO) PALCO.cor(4); if (s <= T.aperto && s > 0) { S.pressa(); treme(25); } }
+  if (!falta) { const f = T.acabou; corta(); f(); }
 }
 function termina(motivo){
-  clearInterval(cron); estado = ''; vezN++; apaga(); if (motivo === 'todas') S.palma(); else S.fim(); treme([200, 80, 200]);
+  corta(); estado = ''; vezN++; apaga(); if (motivo === 'todas') S.palma(); else S.fim(); treme([200, 80, 200]);
   if (motivo !== 'todas' && carta) R.lista.push({ t: carta.t, ok: false });
   $('r-tit').textContent = motivo === 'tempo' ? 'Acabou o tempo' : motivo === 'todas' ? 'Fim das senhas' : 'Parou';
   $('r-lista').replaceChildren(...R.lista.map(x => { const b = document.createElement('button'), s = document.createElement('span'); const pinta = () => { b.className = x.ok ? 'ok' : ''; s.textContent = x.ok ? 'acertou' : 'não valeu'; soma(); }; b.append(x.t, s); b.onclick = () => { x.ok = !x.ok; pinta(); }; x.pinta = pinta; return b; }));
@@ -775,13 +916,36 @@ const ganho = () => R.lista.filter(x => x.ok).length * R.nivel;
 function soma(){ const g = ganho(); $('somar').textContent = g ? 'Somar ' + pontos(g) + ' pra ' + P.n[P.vez] : 'Nenhum ponto. Ver placar'; }
 function fecha(g){ P.p[P.vez] += g; P.vez = 1 - P.vez; guarda('placar', P); festa = g > 0; if (g) S.palma(); if (PALCO) { PALCO.cor(JOGOS[jogo].cor); PALCO.tempo(1); } mostra('placar'); }
 
-/* ---------- Quem sou eu?: segurar, e não tocar, pra esbarrão na testa não encerrar ---------- */
-const E = $('encerrar'); let relogio = 0, aviso = 0, nivelQ = 1;
-function encerraQuem(){ apaga(); treme(60); S.palma(); const s = Math.max(1, Math.round((Date.now() - comeco) / 1000)), m = Math.floor(s / 60); nivelQ = carta.nivel; festa = true; $('era-dica').textContent = carta.d; $('era-tempo').textContent = 'Tempo na testa: ' + (m ? m + ' min ' : '') + s % 60 + ' s'; $('q-sim').textContent = 'Acertou, mais ' + pontos(nivelQ); estado = ''; mostra('fim'); }
-function solta(){ if (!relogio) return; clearTimeout(relogio); relogio = 0; E.classList.remove('segurando'); $('enc-txt').textContent = 'Continue segurando'; clearTimeout(aviso); aviso = setTimeout(() => $('enc-txt').textContent = 'Segure pra encerrar', 2500); }
-function aperta(){ if (relogio || estado !== 'quem') return; E.classList.add('segurando'); relogio = setTimeout(() => { relogio = 0; E.classList.remove('segurando'); encerraQuem(); }, 900); }
-E.addEventListener('pointerdown', e => { e.preventDefault(); aperta(); }); for (const x of ['pointerup','pointercancel','pointerleave']) E.addEventListener(x, solta);
-E.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); aperta(); } }); E.addEventListener('keyup', solta);
+/* ---------- Quem sou eu?: até 3 dicas, cada uma tira pontos. Depois da última, um chute só ---------- */
+const MAX = 3, CHUTE = 30; let D = { n: 0, racha: false }, avisoT = 0, avisoEm = 0, ganhoQ = 0;
+const valor = () => (MAX + 1 - D.n) * carta.nivel;
+function legenda(b, tit, peq){ b.querySelector('b').textContent = tit; b.querySelector('small').textContent = b.dataset.peq = peq; }
+function botaoDica(){ const b = $('pede'); b.hidden = D.n >= MAX; $('botoes').classList.toggle('um', b.hidden); if (!b.hidden) legenda(b, 'Dica ' + (D.n + 1), 'segure, cai pra ' + (MAX - D.n) * carta.nivel); }
+function zeraDicas(){ D = { n: 0, racha: false }; clearTimeout(avisoT); $('aviso').hidden = true; $('dada').textContent = ''; $('encerrar').dataset.peq = 'segure'; botaoDica(); }
+function darDica(){
+  if (D.n >= MAX) return; D.n++; const ult = D.n === MAX, t = carta.x[D.n - 1];
+  $('av-tit').textContent = ult ? 'Última dica' : 'Dica ' + D.n + ' de ' + MAX; $('av-txt').textContent = t;
+  $('av-pts').textContent = ult ? 'Agora é um chute só, em ' + CHUTE + ' segundos, valendo ' + pontos(valor()) : 'Agora vale ' + pontos(valor());
+  const b = document.createElement('b'); b.textContent = 'Dica ' + D.n + ': '; $('dada').replaceChildren(b, t);
+  botaoDica(); $('aviso').hidden = false; avisoEm = Date.now(); S.dica(); treme([60, 40, 60]); clearTimeout(avisoT); avisoT = setTimeout(fechaAviso, 9000); palco(true);
+}
+function fechaAviso(){ if ($('aviso').hidden) return; clearTimeout(avisoT); $('aviso').hidden = true; if (D.n === MAX && !D.racha && estado === 'quem') { D.racha = true; $('conta-pts').textContent = 'Um chute só'; palco(true); corre(CHUTE, 10, () => encerraQuem(true)); S.vai(); } }
+$('aviso').onclick = () => { if (Date.now() - avisoEm > 800) fechaAviso(); };
+function encerraQuem(tempo){
+  corta(); clearTimeout(avisoT); $('aviso').hidden = true; apaga(); treme(60); tempo === true ? S.fim() : S.palma();
+  const s = Math.max(1, Math.round((Date.now() - comeco) / 1000)), m = Math.floor(s / 60); ganhoQ = valor(); festa = tempo !== true;
+  $('era-dica').textContent = carta.d; $('era-tempo').textContent = (tempo === true ? 'Acabou o tempo do chute' : 'Tempo na testa: ' + (m ? m + ' min ' : '') + s % 60 + ' s') + (D.n ? ', com ' + D.n + (D.n === 1 ? ' dica' : ' dicas') : ', sem dica');
+  $('q-sim').textContent = 'Acertou, mais ' + pontos(ganhoQ); estado = ''; if (PALCO) PALCO.cor(tempo === true ? 4 : Math.floor(Math.random() * PALCO.n)); mostra('fim');
+}
+/* segurar, e não tocar, pra esbarrão na testa não gastar dica nem encerrar */
+function prende(b, faz){
+  let r = 0, a = 0; const pq = b.querySelector('small');
+  const solta = () => { if (!r) return; clearTimeout(r); r = 0; b.classList.remove('segurando'); pq.textContent = 'continue segurando'; clearTimeout(a); a = setTimeout(() => pq.textContent = b.dataset.peq, 2000); };
+  const aperta = () => { if (r || estado !== 'quem' || !$('aviso').hidden) return; clearTimeout(a); b.classList.add('segurando'); r = setTimeout(() => { r = 0; b.classList.remove('segurando'); faz(); }, 800); };
+  b.addEventListener('pointerdown', e => { e.preventDefault(); aperta(); }); for (const x of ['pointerup','pointercancel','pointerleave']) b.addEventListener(x, solta);
+  b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); aperta(); } }); b.addEventListener('keyup', solta);
+}
+prende($('pede'), darDica); prende($('encerrar'), encerraQuem);
 $('jogo').addEventListener('contextmenu', e => e.preventDefault());
 let novo = 0, desde = 0;
 addEventListener('devicemotion', e => {   /* vira o nome pro lado certo na testa, mesmo com a rotação travada (Android) */
@@ -803,7 +967,7 @@ $('b-regras').onclick = () => { $('g-tit').textContent = JOGOS[jogo].nome; $('g-
 $('volta-regras').onclick = () => mostra('prep');
 $('pular').onclick = () => responde(false); $('acertou').onclick = () => responde(true); $('parar').onclick = () => estado === 'rodada' && termina('parou');
 $('somar').onclick = () => fecha(ganho());
-$('q-sim').onclick = () => fecha(nivelQ); $('q-nao').onclick = () => fecha(0);
+$('q-sim').onclick = () => fecha(ganhoQ); $('q-nao').onclick = () => fecha(0);
 $('faixa').onclick = () => { festa = false; mostra('placar'); };
 $('proxima').onclick = () => prepara(jogo);
 for (const b of document.querySelectorAll('[data-m]')) b.onclick = () => { const [i, d] = b.dataset.m.split(',').map(Number); P.p[i] = Math.max(0, P.p[i] + d); guarda('placar', P); festa = false; textos(); desenha(); };
